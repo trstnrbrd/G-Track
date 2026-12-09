@@ -115,6 +115,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right tabular-nums border-l border-gray-100">₱{{ number_format($session->opening_cash_balance, 2) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium text-right tabular-nums">
                                         {{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}
+                                        <x-cash-count :session="$session" class="mt-0.5" />
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right tabular-nums border-l border-gray-100">₱{{ number_format($session->opening_gcash_balance, 2) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium text-right tabular-nums">
@@ -190,6 +191,7 @@
                         <p class="text-gray-400 font-medium mb-1">Cash</p>
                         <p class="text-gray-600">Open <span class="float-right tabular-nums">₱{{ number_format($session->opening_cash_balance, 2) }}</span></p>
                         <p class="text-gray-900 font-semibold">Close <span class="float-right tabular-nums">{{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}</span></p>
+                        <x-cash-count :session="$session" class="mt-1 text-right" />
                     </div>
                     <div class="bg-gray-50 rounded-xl p-3">
                         <p class="text-gray-400 font-medium mb-1">GCash</p>

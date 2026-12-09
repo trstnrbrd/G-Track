@@ -23,7 +23,7 @@ class DashboardController extends Controller
         ];
 
         if ($session) {
-            $base = Transaction::where('daily_session_id', $session->id);
+            $base = Transaction::counted()->where('daily_session_id', $session->id);
 
             $stats['cash_in'] = (clone $base)->where('type', 'cash_in')->sum('amount');
             $stats['cash_out'] = (clone $base)->where('type', 'cash_out')->sum('amount');
@@ -34,7 +34,7 @@ class DashboardController extends Controller
         // Recent is the latest entries overall, not just the open session's:
         // pressing End Day must not empty it, and the late-night job of adding
         // a missing reference or number happens right after closing.
-        $recent = Transaction::query()->latest('created_at')->latest('id')->take(8)->get();
+        $recent = Transaction::query()->with(['session', 'voidedBy'])->latest('created_at')->latest('id')->take(8)->get();
 
         // The modal renders its rate guide and live preview from the same
         // brackets the server charges from — never a second hardcoded copy.

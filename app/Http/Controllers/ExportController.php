@@ -31,11 +31,14 @@ class ExportController extends Controller
 
         // Totals cover EVERY matching row, even when the table below is capped —
         // a total that silently stopped at the cap would be wrong.
+        // Voided rows are listed (marked VOID) but never counted.
+        $counted = (clone $query)->counted();
+
         $summary = [
-            'cash_in' => (float) (clone $query)->where('type', Transaction::TYPE_CASH_IN)->sum('amount'),
-            'cash_out' => (float) (clone $query)->where('type', Transaction::TYPE_CASH_OUT)->sum('amount'),
-            'service_charge' => (float) (clone $query)->sum('service_charge'),
-            'count' => (clone $query)->count(),
+            'cash_in' => (float) (clone $counted)->where('type', Transaction::TYPE_CASH_IN)->sum('amount'),
+            'cash_out' => (float) (clone $counted)->where('type', Transaction::TYPE_CASH_OUT)->sum('amount'),
+            'service_charge' => (float) (clone $counted)->sum('service_charge'),
+            'count' => (clone $counted)->count(),
         ];
 
         $rows = (clone $query)
@@ -75,13 +78,13 @@ class ExportController extends Controller
 
         $totals = [
             'days' => (clone $inRange)->count(),
-            'transactions' => Transaction::whereIn('daily_session_id', $sessionIds)->count(),
-            'earned' => (float) Transaction::whereIn('daily_session_id', $sessionIds)->sum('service_charge'),
+            'transactions' => Transaction::counted()->whereIn('daily_session_id', $sessionIds)->count(),
+            'earned' => (float) Transaction::counted()->whereIn('daily_session_id', $sessionIds)->sum('service_charge'),
         ];
 
         $rows = (clone $inRange)
-            ->withCount('transactions')
-            ->withSum('transactions', 'service_charge')
+            ->withCount(['transactions' => fn ($q) => $q->counted()])
+            ->withSum(['transactions' => fn ($q) => $q->counted()], 'service_charge')
             ->orderBy('started_at')
             ->limit($this->maxRows())
             ->get();
@@ -218,6 +221,7 @@ class ExportController extends Controller
         if ($search = $filters['search'] ?? null) {
             $query->where(function (Builder $q) use ($search) {
                 $q->where('reference_number', 'like', "%{$search}%")
+                    ->orWhere('voided_reference', 'like', "%{$search}%")
                     ->orWhere('mobile_number', 'like', "%{$search}%");
             });
         }

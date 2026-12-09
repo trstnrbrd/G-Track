@@ -176,7 +176,7 @@ class StoreSaleTest extends TestCase
         $session = $this->openDay(gcash: 1000, cash: 1000);
         $this->sell(['amount' => 500]);
 
-        $this->actingAs($this->user)->post(route('day.end'))->assertRedirect();
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])->assertRedirect();
 
         $session->refresh();
         $this->assertEquals(500.00, $session->closing_cash_balance);
@@ -232,7 +232,7 @@ class StoreSaleTest extends TestCase
         $this->openDay(gcash: 1000, cash: 1000);
         $this->sell(['amount' => 500, 'note' => '1 sack rice']);
 
-        $this->actingAs($this->user)->post(route('day.end'))->assertRedirect();
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])->assertRedirect();
 
         // No day is open now, but the sale and today's figure are still there.
         $this->actingAs($this->user)->get(route('store'))

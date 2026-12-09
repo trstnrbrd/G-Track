@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DailySession extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_CLOSED = 'closed';
 
     protected $fillable = [
@@ -17,6 +18,8 @@ class DailySession extends Model
         'opening_cash_balance',
         'closing_gcash_balance',
         'closing_cash_balance',
+        'counted_cash',
+        'count_note',
         'status',
         'auto_closed',
         'active_guard',
@@ -29,6 +32,7 @@ class DailySession extends Model
         'opening_cash_balance' => 'decimal:2',
         'closing_gcash_balance' => 'decimal:2',
         'closing_cash_balance' => 'decimal:2',
+        'counted_cash' => 'decimal:2',
         'started_at' => 'datetime',
         'ended_at' => 'datetime',
     ];
@@ -81,6 +85,20 @@ class DailySession extends Model
     }
 
     /**
+     * Counted minus expected cash at End Day: negative = kulang (short),
+     * positive = sobra (over), 0 = tugma. Null when the drawer wasn't counted
+     * (auto-closed, still open, or closed before counting existed).
+     */
+    public function cashVariance(): ?float
+    {
+        if ($this->counted_cash === null || $this->closing_cash_balance === null) {
+            return null;
+        }
+
+        return round((float) $this->counted_cash - (float) $this->closing_cash_balance, 2);
+    }
+
+    /**
      * How long the day ran, as "5h 32m". For a session still open this counts
      * up from the start time; for a closed one it is start → end.
      *
@@ -116,7 +134,7 @@ class DailySession extends Model
      */
     public function earnings(): float
     {
-        return (float) $this->transactions()->sum('service_charge');
+        return (float) $this->transactions()->counted()->sum('service_charge');
     }
 
     public function transactions(): HasMany

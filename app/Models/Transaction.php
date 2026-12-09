@@ -3,15 +3,18 @@
 namespace App\Models;
 
 use App\Support\ShopSettings;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
     public const TYPE_CASH_IN = 'cash_in';
+
     public const TYPE_CASH_OUT = 'cash_out';
 
     public const PAID_IN_CASH = 'cash';
+
     public const PAID_IN_GCASH = 'gcash';
 
     protected $fillable = [
@@ -28,7 +31,44 @@ class Transaction extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'service_charge' => 'decimal:2',
+        'voided_at' => 'datetime',
     ];
+
+    /**
+     * Only transactions that count: not voided.
+     *
+     * EVERY total, count and earnings figure must go through this. A voided
+     * transaction stays visible in lists (struck through) but its money no
+     * longer exists. Lists don't use it; sums and counts always do.
+     */
+    public function scopeCounted(Builder $query): void
+    {
+        $query->whereNull('voided_at');
+    }
+
+    public function isVoided(): bool
+    {
+        return $this->voided_at !== null;
+    }
+
+    /** The reference to show: a voided row's reference moved to voided_reference. */
+    public function displayReference(): ?string
+    {
+        return $this->reference_number ?? $this->voided_reference;
+    }
+
+    /**
+     * Whether $user may void this right now: the owner only, and only while
+     * its own day is still open. A closed day's cash was already counted out
+     * at End Day, so reversing it would put cash back that isn't there.
+     */
+    public function canBeVoidedBy(?User $user): bool
+    {
+        // Lists eager-load `session`, so this is no extra query per row there.
+        return (bool) $user?->isSuperAdmin()
+            && ! $this->isVoided()
+            && (bool) $this->session?->isActive();
+    }
 
     /**
      * The service charge for a given amount, from config/gtrack.php.
@@ -107,13 +147,18 @@ class Transaction extends Model
      * The URL is relative so it works whether the app is opened as localhost,
      * 127.0.0.1 or the PC's address on the shop Wi-Fi.
      *
-     * @return array{id: int, url: string, type: string, amount: string, mobile: ?string, reference: ?string}
+     * voidUrl is set only when the signed-in user may void this row now.
+     *
+     * @return array{id: int, url: string, voidUrl: ?string, type: string, amount: string, mobile: ?string, reference: ?string}
      */
     public function editPayload(): array
     {
         return [
             'id' => $this->id,
             'url' => route('transactions.update', $this, absolute: false),
+            'voidUrl' => $this->canBeVoidedBy(auth()->user())
+                ? route('transactions.void', $this, absolute: false)
+                : null,
             'type' => $this->type,
             'amount' => '₱'.number_format((float) $this->amount, 2),
             'mobile' => $this->mobile_number,
@@ -139,5 +184,10 @@ class Transaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function voidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'voided_by');
     }
 }

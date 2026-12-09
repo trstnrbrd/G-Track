@@ -6,6 +6,7 @@ use App\Http\Controllers\DailySessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShopSettingsController;
 use App\Http\Controllers\StoreSaleController;
@@ -27,6 +28,11 @@ Route::get('/history', [HistoryController::class, 'index'])
 Route::get('/balance', [BalanceController::class, 'index'])
     ->middleware('auth')
     ->name('balance');
+
+// Global search (topbar): transactions, store sales, and users for the owner
+Route::get('/search', [SearchController::class, 'index'])
+    ->middleware('auth')
+    ->name('search');
 
 Route::get('/store', [StoreSaleController::class, 'index'])
     ->middleware('auth')
@@ -67,6 +73,9 @@ Route::middleware('auth')->group(function () {
 
     // Fill in / correct the number and reference after the fact (money fields are locked)
     Route::patch('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+
+    // Void a wrong one (owner only, open day only): reverses its balance effect
+    Route::post('/transactions/{transaction}/void', [TransactionController::class, 'void'])->middleware('owner')->name('transactions.void');
 
     // A store item paid via GCash: cash moves from the GCash drawer to the tindahan
     Route::post('/store/sales', [StoreSaleController::class, 'store'])->name('store.sales.store');

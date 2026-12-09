@@ -74,9 +74,19 @@ class DailySessionController extends Controller
      */
     public function end(Request $request): RedirectResponse
     {
+        // The drawer is counted at closing (decision D2). The count is stored
+        // next to what the system expected; the difference is shown, not
+        // enforced — a shortfall is information for the owner, not a lock.
+        $count = $request->validate([
+            'counted_cash' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'count_note' => ['nullable', 'string', 'max:150'],
+        ], [
+            'counted_cash.required' => 'Count the cash in the drawer and enter it.',
+        ]);
+
         $session = null;
 
-        DB::transaction(function () use (&$session) {
+        DB::transaction(function () use (&$session, $count) {
             $session = DailySession::activeLocked();
 
             if (! $session) {
@@ -89,6 +99,11 @@ class DailySessionController extends Controller
                 (float) $balance->gcash_balance,
                 (float) $balance->cash_balance,
             );
+
+            $session->update([
+                'counted_cash' => round((float) $count['counted_cash'], 2),
+                'count_note' => filled($count['count_note'] ?? null) ? trim($count['count_note']) : null,
+            ]);
 
             $resets = config('gtrack.end_day_resets');
 
@@ -106,14 +121,23 @@ class DailySessionController extends Controller
             ]);
         }
 
+        $variance = $session->cashVariance();
+
         return back()->with('swal', [
-            'icon' => 'success',
+            // Amber when the count didn't match: the owner should look at it.
+            'icon' => $variance == 0 ? 'success' : 'warning',
             'title' => 'Day Ended',
             'text' => sprintf(
-                'Closed with ₱%s cash and ₱%s GCash. Earnings today: ₱%s. The GCash float carries over to tomorrow.',
+                'Cash counted ₱%s (expected ₱%s): %s. Earnings today: ₱%s. The GCash float of ₱%s carries over to tomorrow.',
+                number_format((float) $session->counted_cash, 2),
                 number_format((float) $session->closing_cash_balance, 2),
-                number_format((float) $session->closing_gcash_balance, 2),
+                match (true) {
+                    $variance < 0 => 'short by ₱'.number_format(abs($variance), 2),
+                    $variance > 0 => 'over by ₱'.number_format($variance, 2),
+                    default => 'it matches',
+                },
                 number_format($session->earnings(), 2),
+                number_format((float) $session->closing_gcash_balance, 2),
             ),
         ]);
     }

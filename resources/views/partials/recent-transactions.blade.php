@@ -22,15 +22,15 @@
                 <p class="text-sm font-medium text-gray-900">{{ $txn->isCashIn() ? 'Cash in' : 'Cash out' }}</p>
                 <p class="text-xs text-gray-500 truncate">
                     <span class="font-mono">{{ $txn->mobile_number ?: '—' }}</span>
-                    @if ($txn->reference_number)
-                        <span class="text-gray-300">·</span> <span class="font-mono">{{ $txn->reference_number }}</span>
+                    @if ($txn->displayReference())
+                        <span class="text-gray-300">·</span> <span class="font-mono">{{ $txn->displayReference() }}</span>
                     @endif
                 </p>
             </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
             <div class="text-right">
-                <p class="text-sm font-semibold text-gray-900 tabular-nums">₱{{ number_format($txn->amount, 2) }}</p>
+                <p @class(['text-sm font-semibold tabular-nums', 'text-gray-900' => ! $txn->isVoided(), 'text-gray-400 line-through' => $txn->isVoided()])>₱{{ number_format($txn->amount, 2) }}</p>
                 <p class="text-xs text-gray-500 tabular-nums">{{ $txn->created_at->format('g:i A') }}</p>
             </div>
             {{-- Add the reference / number after the fact (the modal is on the Dashboard page). --}}

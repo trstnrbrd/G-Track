@@ -48,7 +48,9 @@ One business day. Everything that moves money needs an open one.
 |---|---|---|
 | `user_id` | FK users | Who started the day |
 | `opening_gcash_balance`, `opening_cash_balance` | decimal(14,2) | Typed in at Start Day |
-| `closing_gcash_balance`, `closing_cash_balance` | decimal(14,2) null | System's figures at End Day. **Not** a hand count (see gaps) |
+| `closing_gcash_balance`, `closing_cash_balance` | decimal(14,2) null | System's expected figures at End Day |
+| `counted_cash` | decimal(14,2) null | The drawer as counted at End Day. NULL = not counted (auto-closed / before 2026-12-09) |
+| `count_note` | string(150) null | Optional explanation of a difference |
 | `status` | enum active/closed | |
 | `active_guard` | tinyint null, **unique** | `1` while open, `NULL` once closed |
 | `auto_closed` | bool | Closed by the scheduler, never counted by hand |
@@ -72,11 +74,14 @@ One cash in or cash out at the counter.
 | `charge_paid_in` | enum cash / gcash | Which balance the fee landed in. See the four-scenario table in CLAUDE.md |
 | `reference_number` | string null, **unique** | One GCash reference = one real transfer. Also unique against `store_sales` (checked in validation) |
 | `mobile_number` | string null | |
+| `voided_at`, `voided_by`, `void_reason` | null unless voided | Who voided it, when, why (owner only, open day only) |
+| `voided_reference` | string null | A voided row's reference moves here, freeing it for the corrected transaction |
 
 Invariants:
 - Balance effect = `Transaction::deltasFor()`, mirrored in JS in `partials/transaction-modal.blade.php`. Change both or neither.
 - After recording, **only `mobile_number` and `reference_number` may change.** Money fields decided how the balances moved.
 - Multiple `NULL` references are allowed by the unique index (cash-ins often have none).
+- **Every sum / count goes through `Transaction::counted()`** (excludes voided). Lists show voided rows struck through.
 
 ### `store_sales`
 
@@ -169,8 +174,8 @@ Ranked. Phase numbers refer to [implementation.md](implementation.md).
 
 | # | Gap | Risk | Fix | Phase |
 |---|---|---|---|---|
-| 1 | No way to void a wrong transaction | Wrong figures stay forever | `voided_at`, `voided_by`, `void_reason` on `transactions`; reverse the deltas | 2.1 |
-| 2 | No hand count at End Day | Shortages are invisible | `counted_cash` on `daily_sessions` | 2.2 |
+| 1 ✅ | No way to void a wrong transaction | Done 2026-12-09 | void columns on `transactions` | 2.1 |
+| 2 ✅ | No hand count at End Day | Done 2026-12-09 | `counted_cash`, `count_note` on `daily_sessions` | 2.2 |
 | 3 | `balance_adjustments` unused, no `daily_session_id` | No audited corrections | Add the column, build the UI | 2.3 |
 | 4 | Users can only be hard-deleted | History loses names | `deactivated_at` on `users` | 3.1 |
 | 5 | `transactions.daily_session_id` has no FK | Orphan rows possible | Add FK after checking for orphans | 4 |

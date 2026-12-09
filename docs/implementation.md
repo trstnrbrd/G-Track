@@ -48,8 +48,8 @@ _Last reviewed: 2026-12-09, on branch `staging`. 202 tests passing._
 | 3 ✅ | `/` shows the Laravel welcome page | First thing anyone sees is not GTrack | 1 |
 | 4 ✅ | A stuck database = **blank white page that loads forever** | Happened 2026-12-09 (MySQL hung). Nobody can tell it's broken vs slow | 1 |
 | 5 | `APP_DEBUG=true` | Any 500 error shows code, paths and config values to whoever is looking at the phone | 1 (go-live) |
-| 6 | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
-| 7 | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
+| 6 ✅ | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
+| 7 ✅ | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
 | 8 | `BalanceAdjustment` table exists but nothing uses it | No audited way to correct a balance | 2 |
 | 9 | Staff can't be **deactivated**, roles can't be changed | When someone leaves, the only option is deleting them, which breaks history | 3 ❓ |
 | 10 | Nothing stops removing / demoting the **last owner** | Locks the shop out of its own owner pages | 3 |
@@ -146,24 +146,24 @@ On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat 
 
 Goal: when staff make a mistake, there's a correct, audited way to fix it, and End Day actually reconciles.
 
-**Blocked on decisions D1–D3.** Don't build until they're answered.
+2.1 and 2.2 done 2026-12-09. 2.3 is unblocked.
 
-### 2.1 Void a transaction ❓ D1
+### 2.1 Void a transaction ✅ (D1: owner only, open day only)
 
 The right fix for a wrong amount or type is **void + re-record**, never editing the money fields in place. Voiding reverses exactly the deltas the original applied (`Transaction::deltasFor()`), inside the same `DB::transaction()` + `Balance::locked()` pattern as recording.
 
-- [ ] Migration: `voided_at` (nullable dateTime), `voided_by` (FK users, nullOnDelete), `void_reason` (string 150) on `transactions`.
-- [ ] `TransactionController::void()`: lock the balance, reverse the deltas, set the void columns. Refuse if already voided. Refuse if the reversal would make a balance negative (same shortfall rule as recording).
-- [ ] A voided transaction **stays in History**, struck through with a "Voided" badge, and is **excluded** from totals, earnings, stat cards and PDF totals. Find every `sum(`/`count(` on transactions and add the filter. A `scopeCounted()` on the model is the clean way.
-- [ ] Its reference number becomes reusable? → part of D1.
-- [ ] Tests: void each of the four scenarios returns both balances to where they were; double-void refused; voided rows excluded from every total.
+- [x] Migration: `voided_at` (nullable dateTime), `voided_by` (FK users, nullOnDelete), `void_reason` (string 150) on `transactions`.
+- [x] `TransactionController::void()`: lock the balance, reverse the deltas, set the void columns. Refuse if already voided. Refuse if the reversal would make a balance negative (same shortfall rule as recording).
+- [x] A voided transaction **stays in History**, struck through with a "Voided" badge, and is **excluded** from totals, earnings, stat cards and PDF totals. Find every `sum(`/`count(` on transactions and add the filter. A `scopeCounted()` on the model is the clean way.
+- [x] Its reference moves to `voided_reference`, so the corrected transaction can reuse it.
+- [x] Tests: void each of the four scenarios returns both balances to where they were; double-void refused; voided rows excluded from every total.
 
-### 2.2 End Day cash count (kulang / sobra) ❓ D2
+### 2.2 End Day cash count (kulang / sobra) ✅ (D2: cash only, note optional)
 
-- [ ] End Day modal asks "Cash in drawer (counted)". Shows expected vs counted live, and the difference in amber if non-zero.
-- [ ] Migration: `counted_cash` (nullable decimal 14,2) on `daily_sessions`. Store expected (already `closing_cash_balance`) and counted side by side; the variance is derived, not stored.
-- [ ] Balance page and the sessions PDF show the variance per day. Auto-closed days have no count, so they show "not counted".
-- [ ] Possibly the same for GCash (staff reads the wallet balance off the GCash app). Part of D2.
+- [x] End Day modal asks "Cash in drawer (counted)". Shows expected vs counted live, and the difference in amber if non-zero.
+- [x] Migration: `counted_cash` (nullable decimal 14,2) on `daily_sessions`. Store expected (already `closing_cash_balance`) and counted side by side; the variance is derived, not stored.
+- [x] Balance page and the sessions PDF show the variance per day. Auto-closed days have no count, so they show "not counted".
+- [x] ~~GCash count~~: decided against (D2 = cash only).
 
 ### 2.3 Balance adjustments (owner only)
 
@@ -173,6 +173,15 @@ The table exists ([database.md → balance_adjustments](database.md#balance_adju
 - [ ] Applies inside `DB::transaction()` with `Balance::locked()`; needs an open day; can't take a balance below zero.
 - [ ] Add `daily_session_id` to the table so an adjustment belongs to a day and shows on that day's Balance row.
 - [ ] Listed on the Balance page; never counted as earnings.
+
+---
+
+### 2.4 Global search ✅ (added 2026-12-09)
+
+- [x] Topbar search (desktop box, `/` to focus; phone icon → `/search`). `SearchController`.
+- [x] Transactions by reference (voided too), mobile number typed any way, or amount, across every day; edit modal works from results.
+- [x] Store sales by reference or note. Accounts by name / email, owner only.
+- [x] `GlobalSearchTest`.
 
 ---
 
@@ -254,8 +263,8 @@ Fill in the answer and the date. Until a decision has an answer, its phase stays
 
 | # | Question | Blocks | Answer |
 |---|---|---|---|
-| D1 | **Voiding.** Who can void: owner only, or staff for the current day only? After End Day, can a past day's transaction still be voided? Can the voided reference number be used again? | 2.1 | |
-| D2 | **End Day count.** Does staff count the drawer at closing every day? Count GCash too (read from the app)? Is a variance just shown, or must staff type a note when it's not zero? | 2.2 | |
+| D1 | **Voiding.** Who can void: owner only, or staff for the current day only? After End Day, can a past day's transaction still be voided? Can the voided reference number be used again? | 2.1 | Owner (mama) only; open day only; reference reusable (2026-12-09) |
+| D2 | **End Day count.** Does staff count the drawer at closing every day? Count GCash too (read from the app)? Is a variance just shown, or must staff type a note when it's not zero? | 2.2 | Counted every day; cash only; note optional (2026-12-09) |
 | D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | |
 | D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | |
 | D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | |
