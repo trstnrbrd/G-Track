@@ -52,6 +52,18 @@ Alpine.data('updatePasswordForm', (config = {}) => ({
 
 Alpine.start();
 
+/* ===== Liquid backdrop (auth pages) =====
+   Loaded only on a page that has a [data-liquid-ether] element, as its own
+   chunk, so the app pages never download the WebGL code. Options come from
+   the attribute as JSON. */
+document.querySelectorAll('[data-liquid-ether]').forEach(function (el) {
+    import('./liquid-ether.js').then(function (module) {
+        var options = {};
+        try { options = JSON.parse(el.dataset.liquidEther || '{}'); } catch (e) { /* defaults */ }
+        module.mountLiquidEther(el, options);
+    });
+});
+
 /* ===== Global loading state — top progress bar + button spinner =====
    Drives the #gt-progress bar (from partials/loader.blade.php) on internal
    navigation and form submits, and swaps submit buttons to a spinner. */
