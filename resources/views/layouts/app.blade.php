@@ -4,6 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        {{-- Keeps the login alive while the app is open (resources/js/app.js). --}}
+        <meta name="gtrack-keepalive" content="{{ route('keep-alive') }}">
 
         <title>{{ config('app.name', 'GTrack') }}</title>
 

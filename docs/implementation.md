@@ -43,17 +43,17 @@ _Last reviewed: 2026-12-09, on branch `staging`. 202 tests passing._
 
 | # | Gap | Why it matters | Phase |
 |---|---|---|---|
-| 1 | `/profile` (leftover Breeze page) is still live and lets any user **delete their own account**, the owner included | Owner deletes self → nobody can manage accounts. Staff deletes self → their transactions lose who recorded them | 1 |
-| 2 | No error pages: 403, 404, 419, 429, 500, 503 show Laravel's defaults | Off-brand, and **419 (page expired)** hits a phone left open past 2 hours. Staff see "Page Expired" and the transaction is lost | 1 |
-| 3 | `/` shows the Laravel welcome page | First thing anyone sees is not GTrack | 1 |
-| 4 | A stuck database = **blank white page that loads forever** | Happened 2026-12-09 (MySQL hung). Nobody can tell it's broken vs slow | 1 |
+| 1 ✅ | `/profile` (leftover Breeze page) is still live and lets any user **delete their own account**, the owner included | Owner deletes self → nobody can manage accounts. Staff deletes self → their transactions lose who recorded them | 1 |
+| 2 ✅ | No error pages: 403, 404, 419, 429, 500, 503 show Laravel's defaults | Off-brand, and **419 (page expired)** hits a phone left open past 2 hours. Staff see "Page Expired" and the transaction is lost | 1 |
+| 3 ✅ | `/` shows the Laravel welcome page | First thing anyone sees is not GTrack | 1 |
+| 4 ✅ | A stuck database = **blank white page that loads forever** | Happened 2026-12-09 (MySQL hung). Nobody can tell it's broken vs slow | 1 |
 | 5 | `APP_DEBUG=true` | Any 500 error shows code, paths and config values to whoever is looking at the phone | 1 (go-live) |
 | 6 | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
 | 7 | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
 | 8 | `BalanceAdjustment` table exists but nothing uses it | No audited way to correct a balance | 2 |
 | 9 | Staff can't be **deactivated**, roles can't be changed | When someone leaves, the only option is deleting them, which breaks history | 3 ❓ |
 | 10 | Nothing stops removing / demoting the **last owner** | Locks the shop out of its own owner pages | 3 |
-| 11 | `verified` middleware is on routes but email verification is off | Dead code that looks like protection | 1 |
+| 11 ✅ | `verified` middleware is on routes but email verification is off | Dead code that looks like protection | 1 |
 | 12 | Missing indexes / foreign key on `transactions` | Fine today, slow in a year | 4 |
 | 13 | No deployment guide: how the phones reach the PC, HTTPS, Apache, Task Scheduler | The app only runs on a dev machine today | 5 ❓ |
 | 14 | Restore from backup has never been rehearsed | An untested backup is a hope, not a backup | 5 |
@@ -68,10 +68,10 @@ Goal: nothing a user can reach looks broken, unbranded, or lets them do damage. 
 
 The Settings page replaced `/profile`, but the old routes and views are still there. `layouts/navigation.blade.php` isn't used by `layouts/app.blade.php`, so nothing links to `/profile` anymore, but anyone who types the URL gets a working **Delete Account** button.
 
-- [ ] Remove the `profile.edit`, `profile.update` and `profile.destroy` routes ([routes/web.php](../routes/web.php)).
-- [ ] Delete `ProfileController` and the whole `resources/views/profile/` folder. Only `profile/edit.blade.php` includes those partials; Settings has its own forms.
-- [ ] Delete `layouts/navigation.blade.php` if nothing includes it.
-- [ ] Update or remove `tests/Feature/ProfileTest.php`. Add a test that `GET /profile` is 404.
+- [x] Remove the `profile.edit`, `profile.update` and `profile.destroy` routes ([routes/web.php](../routes/web.php)).
+- [x] Delete `ProfileController` and the whole `resources/views/profile/` folder. Only `profile/edit.blade.php` includes those partials; Settings has its own forms.
+- [x] Delete `layouts/navigation.blade.php` if nothing includes it.
+- [x] Update or remove `tests/Feature/ProfileTest.php`. Add a test that `GET /profile` is 404.
 
 **Done when:** `/profile` returns 404, no test references it, and Settings still changes name, email and password.
 
@@ -79,15 +79,15 @@ The Settings page replaced `/profile`, but the old routes and views are still th
 
 Laravel uses `resources/views/errors/{code}.blade.php` automatically when one exists. None exist yet.
 
-- [ ] Create one shared layout, `errors/layout.blade.php`. Make it **standalone**: no sidebar, no tab bar, no Alpine, no database calls. An error page must render even when the database is the thing that's broken. Use the built CSS, the canvas background, the logo, a title, one sentence, and one button.
-- [ ] `404.blade.php`: "Page not found" → button to Dashboard (or Login if signed out).
-- [ ] `403.blade.php`: "This page is for the owner only" → back to Dashboard. Use the exception message if one was given (`EnsureOwner` passes one).
-- [ ] `419.blade.php`: **the important one.** "Your session expired — log in again. Nothing was recorded." The wording must make clear the transaction did *not* go through, so staff re-enter it instead of assuming it saved.
-- [ ] `429.blade.php`: "Too many attempts. Wait a minute and try again."
-- [ ] `500.blade.php`: "Something went wrong. Nothing was recorded. Try again; if it keeps happening, tell the owner."
-- [ ] `503.blade.php`: "GTrack is being updated, back in a few minutes" (shown during `php artisan down`).
-- [ ] Mobile-first: test at 375px wide. Respect `.pb-safe`. Gray and blue only (red is for destructive actions, not for "you got lost").
-- [ ] Tests: one per code, asserting status and that the page contains its message (e.g. `$this->get('/nope')->assertNotFound()->assertSee('Page not found')`).
+- [x] Create one shared layout, `errors/layout.blade.php`. Make it **standalone**: no sidebar, no tab bar, no Alpine, no database calls. An error page must render even when the database is the thing that's broken. Use the built CSS, the canvas background, the logo, a title, one sentence, and one button.
+- [x] `404.blade.php`: "Page not found" → button to Dashboard (or Login if signed out).
+- [x] `403.blade.php`: "This page is for the owner only" → back to Dashboard. Use the exception message if one was given (`EnsureOwner` passes one).
+- [x] `419.blade.php`: **the important one.** "Your session expired — log in again. Nothing was recorded." The wording must make clear the transaction did *not* go through, so staff re-enter it instead of assuming it saved.
+- [x] `429.blade.php`: "Too many attempts. Wait a minute and try again."
+- [x] `500.blade.php`: "Something went wrong. Nothing was recorded. Try again; if it keeps happening, tell the owner."
+- [x] `503.blade.php`: "GTrack is being updated, back in a few minutes" (shown during `php artisan down`).
+- [x] Mobile-first: test at 375px wide. Respect `.pb-safe`. Gray and blue only (red is for destructive actions, not for "you got lost").
+- [x] Tests: one per code, asserting status and that the page contains its message (e.g. `$this->get('/nope')->assertNotFound()->assertSee('Page not found')`).
 
 **Done when:** every code above shows a GTrack page in both light and dark themes, at phone and laptop widths.
 
@@ -95,26 +95,28 @@ Laravel uses `resources/views/errors/{code}.blade.php` automatically when one ex
 
 A phone sits on the Dashboard; the session (120 min) expires; staff record a transaction → 419. The error page (1.2) explains it, but it's better to not hit it.
 
-- [ ] Pick one (recommend **A**):
+- [x] Picked **A** (D7). `GET /keep-alive` + ping in `resources/js/app.js`; it also pings when a locked phone wakes, and reloads to Login if the session already died.
+- Options were:
   - **A.** Keep the session alive while the Dashboard is open: a tiny `GET` ping every 10 minutes from the layout (only when signed in). Simple, and matches how the counter actually works: the app stays open all day.
   - **B.** Raise `SESSION_LIFETIME` to a full shift (e.g. 720). Simpler, but a lost phone stays logged in longer.
-- [ ] Either way, keep the 419 page from 1.2 as the fallback.
+- [x] Either way, keep the 419 page from 1.2 as the fallback.
 
 **Done when:** a Dashboard left open for 3 hours still records a transaction.
 
 ### 1.4 Home page
 
-- [ ] Replace the `/` closure in [routes/web.php:17](../routes/web.php#L17) with a redirect: signed in → `dashboard`, signed out → `login`.
-- [ ] Delete `resources/views/welcome.blade.php`. Update `tests/Feature/ExampleTest.php`.
+- [x] Replace the `/` closure in [routes/web.php:17](../routes/web.php#L17) with a redirect: signed in → `dashboard`, signed out → `login`.
+- [x] Delete `resources/views/welcome.blade.php`. Update `tests/Feature/ExampleTest.php`.
 
 ### 1.5 The "blank page that loads forever"
 
 On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat white for 15 minutes. The fix was restarting MySQL. The app should **fail fast and say so** instead of hanging.
 
-- [ ] Add PDO timeouts to the `mysql` connection in `config/database.php` (`PDO::ATTR_TIMEOUT` for connecting). Note: this doesn't cover a query that hangs after connecting. That's what the next item is for.
-- [ ] Set a sane `max_execution_time` for web requests (30s) so a stuck request becomes a 500 (→ the page from 1.2) instead of an endless spinner.
-- [ ] `php artisan serve` handles **one request at a time** by default: one stuck request blocks every phone. In production use Apache (Phase 5). For dev, `PHP_CLI_SERVER_WORKERS=4` in `.env` helps.
-- [ ] Add "Page loads forever / blank white page" to README → Troubleshooting: check MySQL in XAMPP, restart it, check `C:\xampp\mysql\data\mysql_error.log`.
+- [x] Add PDO timeouts to the `mysql` connection in `config/database.php` (`PDO::ATTR_TIMEOUT` for connecting). Note: this doesn't cover a query that hangs after connecting. That's what the next item is for.
+- [x] A stuck request becomes a 500 (→ the page from 1.2) instead of an endless spinner (the read timeout above; `max_execution_time` alone can't do it).
+- [x] Root cause found: `mysqlnd.net_read_timeout` defaults to **86400s (a day)**, and `max_execution_time` can't interrupt a blocked read. Now capped at 30s for web requests (`DB_READ_TIMEOUT`, applied in `AppServiceProvider::register`); console commands keep the default.
+- [ ] Note: `php artisan serve` handles **one request at a time** (`PHP_CLI_SERVER_WORKERS` doesn't work on Windows), so one stuck request still blocks every phone for up to 30s. Real fix is Apache in Phase 5.
+- [x] Add "Page loads forever / blank white page" to README → Troubleshooting: check MySQL in XAMPP, restart it, check `C:\xampp\mysql\data\mysql_error.log`.
 
 **Done when:** with MySQL stopped, opening the app shows the 500 page within ~30 seconds, not a blank screen.
 
@@ -122,11 +124,11 @@ On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat 
 
 "Blank page" also covers lists with nothing in them. Check every list and give it one line of guidance instead of an empty box:
 
-- [ ] Dashboard before Start Day: says to start the day, with the button.
-- [ ] Dashboard, day started, no transactions yet.
-- [ ] History with no results for the current filters: say so, offer "Clear filters".
-- [ ] Balance page with no days yet.
-- [ ] Store, Capital, User Management with no rows.
+- [x] Dashboard before Start Day: says to start the day, with the button.
+- [x] Dashboard, day started, no transactions yet.
+- [x] History with no results for the current filters: say so, offer "Clear filters".
+- [x] Balance page with no days yet.
+- [x] Store, Capital, User Management with no rows.
 
 (Several may already be done. Tick what's there; fix what isn't. Check both the desktop and mobile blocks.)
 
@@ -134,9 +136,9 @@ On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat 
 
 `User` does not implement `MustVerifyEmail`, so the `verified` middleware never blocks anyone, and the `verify-email` routes can never be reached meaningfully.
 
-- [ ] Remove `'verified'` from the route groups in `routes/web.php`.
-- [ ] Remove the verification routes, controllers, `auth/verify-email.blade.php` and `EmailVerificationTest.php`.
-- [ ] Rationale for the record: the owner creates every account by hand, so there's no stranger to verify.
+- [x] Remove `'verified'` from the route groups in `routes/web.php`.
+- [x] Remove the verification routes, controllers, `auth/verify-email.blade.php` and `EmailVerificationTest.php`.
+- [x] Rationale for the record: the owner creates every account by hand, so there's no stranger to verify.
 
 ---
 
@@ -258,4 +260,4 @@ Fill in the answer and the date. Until a decision has an answer, its phase stays
 | D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | |
 | D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | |
 | D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | |
-| D7 | **Session length / keep-alive** (1.3). A or B? | 1.3 | |
+| D7 | **Session length / keep-alive** (1.3). A or B? | 1.3 | A: keep-alive ping (2026-12-09) |

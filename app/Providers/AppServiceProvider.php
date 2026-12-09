@@ -14,7 +14,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // A query that never returns (MySQL hung on 2026-12-09) used to leave the
+        // page white for 15 minutes: mysqlnd waits up to a DAY for a reply by
+        // default, and max_execution_time can't interrupt a blocked read. Cap it
+        // for web requests so a stuck database becomes the 500 page in ~30s.
+        // Console commands (migrations, backups) keep the default: they may
+        // legitimately run long. Must run before the first connection opens.
+        if (! $this->app->runningInConsole()) {
+            ini_set('mysqlnd.net_read_timeout', (string) config('database.connections.mysql.read_timeout', 30));
+        }
     }
 
     /**

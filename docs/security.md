@@ -66,7 +66,7 @@ Not in scope: nation-state attackers, GCash's own systems.
 
 | # | Gap | Fix | Where |
 |---|---|---|---|
-| S1 | **`/profile` still lets any user delete their own account**, including the only owner. Not linked anymore, but the route is live | Remove the Breeze profile routes, controller, views | implementation 1.1 |
+| S1 ✅ | `/profile` let any user delete their own account, including the only owner. **Fixed 2026-12-09**: routes, controller and views removed | Removed | implementation 1.1 |
 | S2 | **`APP_DEBUG=true`**. Any error shows a stack trace with file paths and config values | `APP_DEBUG=false`, `APP_ENV=production` on the shop PC | 5.1 |
 | S3 | **Plain HTTP on the Wi-Fi.** Passwords and session cookies cross the network readable | HTTPS (below) + `SESSION_SECURE_COOKIE=true` | 5.1 |
 | S4 | **MySQL `root` has no password** (XAMPP default) and may listen on the network | Set a root password; dedicated `gtrack` user; bind to `127.0.0.1` | 5.1 |
@@ -78,10 +78,10 @@ Not in scope: nation-state attackers, GCash's own systems.
 |---|---|---|---|
 | S6 | Leaving staff can only be hard-deleted, which erases who recorded what | Deactivate instead | 3.1 |
 | S7 | No void trail: a wrong transaction can't be corrected openly, so the pressure is to fix it in the DB by hand, with no record | Void with reason + who + when | 2.1 |
-| S8 | Session expires mid-shift → 419 → lost transaction. A usability problem, but it pushes people toward "remember me" forever | Keep-alive + clear 419 page | 1.2, 1.3 |
-| S9 | `verified` middleware gives a false sense of protection (verification is off) | Remove it | 1.7 |
+| S8 ✅ | Session expires mid-shift → 419 → lost transaction. A usability problem, but it pushes people toward "remember me" forever | Keep-alive + clear 419 page | 1.2, 1.3 |
+| S9 ✅ | `verified` middleware gives a false sense of protection (verification is off) | Remove it | 1.7 |
 | S10 | Settings changes record only the last editor, not a history | Optional: a `settings_history` table, or a log line per change | later |
-| S11 | Default 500 page can leak details while debug is on, and is off-brand when off | Custom error pages | 1.2 |
+| S11 ✅ | Default 500 page can leak details while debug is on, and is off-brand when off | Custom error pages | 1.2 |
 
 ### Nice to have
 
@@ -120,7 +120,7 @@ A password that's ever been typed into a chat, a screenshot or a shared terminal
 
 ## Go-live checklist
 
-- [ ] S1 fixed: `/profile` returns 404.
+- [x] S1 fixed: `/profile` returns 404.
 - [ ] `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, real `APP_URL` with `https://`.
 - [ ] `SESSION_SECURE_COOKIE=true`, HTTPS works on every staff phone without a warning.
 - [ ] MySQL: root password set, app uses a `gtrack`-only user, MySQL not reachable from other devices (`bind-address=127.0.0.1`).

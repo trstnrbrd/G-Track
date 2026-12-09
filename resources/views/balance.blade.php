@@ -62,7 +62,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3M3.75 6h16.5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013.75 6z"/>
                     </svg>
                     <p class="text-sm font-medium">No balance records in this range</p>
-                    <p class="text-xs mt-1">Start your first day to see daily balance summaries</p>
+                    <p class="text-xs mt-1">Each day you start on the Dashboard shows up here once it's running.</p>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -209,6 +209,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3M3.75 6h16.5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013.75 6z"/>
                 </svg>
                 <p class="text-sm font-medium">No balance records in this range</p>
+                <p class="text-xs mt-1">Each day you start on the Dashboard shows up here once it's running.</p>
             </div>
         @endforelse
 

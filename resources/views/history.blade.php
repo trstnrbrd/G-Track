@@ -97,6 +97,7 @@
                     </svg>
                     <p class="text-sm font-medium">No transactions found</p>
                     <p class="text-xs mt-1">Try widening the date range or clearing the search.</p>
+                    <a href="{{ route('history') }}" class="mt-4 inline-block text-sm font-medium text-gcash-600 hover:text-gcash-700">Clear filters</a>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -229,6 +230,7 @@
                 </svg>
                 <p class="text-sm font-medium">No transactions found</p>
                 <p class="text-xs mt-1">Try widening the date range.</p>
+                <a href="{{ route('history') }}" class="mt-3 inline-block text-sm font-medium text-gcash-600">Clear filters</a>
             </div>
         @endforelse
 
