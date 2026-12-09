@@ -1,0 +1,25 @@
+# Static analysis (Larastan = PHPStan + Laravel). Run: composer analyse
+#
+# Level 5 catches wrong argument types, unknown methods / properties and dead
+# branches without demanding a docblock on everything. The codebase is clean at
+# this level: keep it that way rather than adding a baseline. Give relationship
+# methods a generic @return (e.g. HasMany<Transaction, $this>) so scopes and
+# model methods on the related model are known.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    tmpDir: storage/framework/cache/phpstan
+
+    ignoreErrors:
+        # Seeder::$command is documented non-null, but it IS null when a test
+        # calls (new DatabaseSeeder)->run() directly, so the ?-> is deliberate.
+        -
+            identifier: nullsafe.neverNull
+            path: database/seeders/*

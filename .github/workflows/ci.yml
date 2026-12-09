@@ -1,0 +1,90 @@
+# CI: the same checks as the pre-commit hook (.husky/pre-commit), on GitHub,
+# for every push to main / staging and every pull request. A red ✗ on a PR
+# means one of these failed — open the run to see which step.
+#
+# Run the same locally:  composer check   and   npm run check
+
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+# A newer push to the same branch cancels the run that's still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP · lint, analyse, test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, intl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Tests use in-memory SQLite (phpunit.xml), so no MySQL service is needed.
+      - name: Prepare .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Pint (code style)
+        run: composer lint
+
+      - name: Larastan (static analysis)
+        run: composer analyse
+
+      - name: PHPUnit
+        run: php artisan test
+
+  js:
+    name: JS · lint, typecheck, test, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      # HUSKY=0: the git hooks are for laptops, not for CI.
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: '0'
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript (checks the JS)
+        run: npm run typecheck
+
+      - name: Vitest
+        run: npm test
+
+      # Catches a broken import or a Tailwind / Vite config error before deploy.
+      - name: Production build
+        run: npm run build

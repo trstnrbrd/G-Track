@@ -176,16 +176,19 @@ class Transaction extends Model
         return $this->type === self::TYPE_CASH_OUT;
     }
 
+    /** @return BelongsTo<DailySession, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(DailySession::class, 'daily_session_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function voidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'voided_by');

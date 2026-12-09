@@ -59,6 +59,7 @@ Alpine.start();
    pings the moment the page is visible again — and if the session already
    expired, reloads (→ Login) before anyone types a transaction into a dead page. */
 (function () {
+    /** @type {HTMLMetaElement | null} */
     var meta = document.querySelector('meta[name="gtrack-keepalive"]');
     if (!meta) return; // guest pages
 
@@ -82,10 +83,10 @@ Alpine.start();
    Loaded only on a page that has a [data-liquid-ether] element, as its own
    chunk, so the app pages never download the WebGL code. Options come from
    the attribute as JSON. */
-document.querySelectorAll('[data-liquid-ether]').forEach(function (el) {
+document.querySelectorAll('[data-liquid-ether]').forEach(function (/** @type {HTMLElement} */ el) {
     import('./liquid-ether.js').then(function (module) {
         var options = {};
-        try { options = JSON.parse(el.dataset.liquidEther || '{}'); } catch (e) { /* defaults */ }
+        try { options = JSON.parse(el.dataset.liquidEther || '{}'); } catch { /* defaults */ }
         module.mountLiquidEther(el, options);
     });
 });
@@ -127,7 +128,7 @@ document.querySelectorAll('[data-liquid-ether]').forEach(function (el) {
 
     // Start when navigating via internal links
     document.addEventListener('click', function (e) {
-        var a = e.target.closest('a');
+        var a = /** @type {Element} */ (e.target).closest('a');
         if (!a) return;
         var href = a.getAttribute('href');
         if (!href || href.charAt(0) === '#') return; // anchors
@@ -140,7 +141,8 @@ document.querySelectorAll('[data-liquid-ether]').forEach(function (el) {
     // Start on form submit + show button spinner
     document.addEventListener('submit', function (e) {
         start();
-        var form = e.target;
+        var form = /** @type {HTMLFormElement} */ (e.target);
+        /** @type {HTMLButtonElement | null} */
         var btn = form.querySelector(
             'button[type="submit"], button:not([type]), input[type="submit"]'
         );

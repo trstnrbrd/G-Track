@@ -106,6 +106,7 @@ class DailySession extends Model
      */
     public function duration(): ?string
     {
+        // @phpstan-ignore booleanNot.alwaysFalse (defensive: the column is NOT NULL, but a row written before the timestamp fix may not be)
         if (! $this->started_at) {
             return null;
         }
@@ -137,11 +138,13 @@ class DailySession extends Model
         return (float) $this->transactions()->counted()->sum('service_charge');
     }
 
+    /** @return HasMany<Transaction, $this> */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

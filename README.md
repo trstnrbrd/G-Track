@@ -80,6 +80,17 @@ Start MySQL, then run `php artisan serve` and `npm run dev`. To build assets for
 php artisan test
 ```
 
+## Checks
+
+Every commit runs these automatically (Husky); GitHub Actions runs them again on every push and pull request.
+
+```bash
+composer check     # PHP: code style (Pint), static analysis (Larastan), tests (PHPUnit)
+npm run check      # JS: ESLint, typecheck (tsc on the JS), tests (Vitest)
+```
+
+`composer format` and `npm run lint:fix` fix style problems for you.
+
 ## Core money rules
 
 ### Cash-in and cash-out

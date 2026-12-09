@@ -1,0 +1,15 @@
+# Runs before every commit. If any step fails, the commit is stopped and
+# nothing is committed — fix what it says and commit again.
+#
+# 1. Format / lint only the files being committed (Pint for PHP, ESLint for JS).
+#    Fixes are applied and re-staged automatically.
+npx lint-staged
+
+# 2. Whole-project checks: JS types, PHP static analysis, then every test.
+npm run typecheck
+composer analyse
+npm test
+php artisan test
+
+# In a real emergency (and only then): git commit --no-verify skips all of this.
+# CI runs the same checks on GitHub anyway.
