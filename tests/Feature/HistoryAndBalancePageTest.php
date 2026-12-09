@@ -237,7 +237,7 @@ class HistoryAndBalancePageTest extends TestCase
         $yesterday->forceFill(['created_at' => now()->subDay()])->save();
         $this->txn(['reference_number' => 'FROM-TODAY-BEFORE-END']);
 
-        $this->actingAs($this->user)->post(route('day.end'))->assertRedirect();
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])->assertRedirect();
 
         // Right after End Day: no session is open, but nothing has gone anywhere.
         // History opens on today; yesterday's row is one range choice away.

@@ -52,6 +52,45 @@ Alpine.data('updatePasswordForm', (config = {}) => ({
 
 Alpine.start();
 
+/* ===== Keep the login alive =====
+   The counter leaves the app open all day; without this the session lapses
+   after SESSION_LIFETIME and the next transaction fails with 419. A ping every
+   10 minutes keeps it fresh. Timers stop while a phone is locked, so it also
+   pings the moment the page is visible again — and if the session already
+   expired, reloads (→ Login) before anyone types a transaction into a dead page. */
+(function () {
+    /** @type {HTMLMetaElement | null} */
+    var meta = document.querySelector('meta[name="gtrack-keepalive"]');
+    if (!meta) return; // guest pages
+
+    function ping() {
+        fetch(meta.content, {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+        }).then(function (response) {
+            if (response.status === 401 || response.status === 419) window.location.reload();
+        }).catch(function () { /* offline for a moment: the next ping retries */ });
+    }
+
+    setInterval(ping, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') ping();
+    });
+})();
+
+/* ===== Liquid backdrop (auth pages) =====
+   Loaded only on a page that has a [data-liquid-ether] element, as its own
+   chunk, so the app pages never download the WebGL code. Options come from
+   the attribute as JSON. */
+document.querySelectorAll('[data-liquid-ether]').forEach(function (/** @type {HTMLElement} */ el) {
+    import('./liquid-ether.js').then(function (module) {
+        var options = {};
+        try { options = JSON.parse(el.dataset.liquidEther || '{}'); } catch { /* defaults */ }
+        module.mountLiquidEther(el, options);
+    });
+});
+
 /* ===== Global loading state — top progress bar + button spinner =====
    Drives the #gt-progress bar (from partials/loader.blade.php) on internal
    navigation and form submits, and swaps submit buttons to a spinner. */
@@ -89,7 +128,7 @@ Alpine.start();
 
     // Start when navigating via internal links
     document.addEventListener('click', function (e) {
-        var a = e.target.closest('a');
+        var a = /** @type {Element} */ (e.target).closest('a');
         if (!a) return;
         var href = a.getAttribute('href');
         if (!href || href.charAt(0) === '#') return; // anchors
@@ -102,7 +141,8 @@ Alpine.start();
     // Start on form submit + show button spinner
     document.addEventListener('submit', function (e) {
         start();
-        var form = e.target;
+        var form = /** @type {HTMLFormElement} */ (e.target);
+        /** @type {HTMLButtonElement | null} */
         var btn = form.querySelector(
             'button[type="submit"], button:not([type]), input[type="submit"]'
         );

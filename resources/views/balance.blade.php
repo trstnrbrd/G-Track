@@ -62,7 +62,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3M3.75 6h16.5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013.75 6z"/>
                     </svg>
                     <p class="text-sm font-medium">No balance records in this range</p>
-                    <p class="text-xs mt-1">Start your first day to see daily balance summaries</p>
+                    <p class="text-xs mt-1">Each day you start on the Dashboard shows up here once it's running.</p>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -115,6 +115,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right tabular-nums border-l border-gray-100">₱{{ number_format($session->opening_cash_balance, 2) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium text-right tabular-nums">
                                         {{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}
+                                        <x-cash-count :session="$session" class="mt-0.5" />
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right tabular-nums border-l border-gray-100">₱{{ number_format($session->opening_gcash_balance, 2) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium text-right tabular-nums">
@@ -190,6 +191,7 @@
                         <p class="text-gray-400 font-medium mb-1">Cash</p>
                         <p class="text-gray-600">Open <span class="float-right tabular-nums">₱{{ number_format($session->opening_cash_balance, 2) }}</span></p>
                         <p class="text-gray-900 font-semibold">Close <span class="float-right tabular-nums">{{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}</span></p>
+                        <x-cash-count :session="$session" class="mt-1 text-right" />
                     </div>
                     <div class="bg-gray-50 rounded-xl p-3">
                         <p class="text-gray-400 font-medium mb-1">GCash</p>
@@ -209,6 +211,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3M3.75 6h16.5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013.75 6z"/>
                 </svg>
                 <p class="text-sm font-medium">No balance records in this range</p>
+                <p class="text-xs mt-1">Each day you start on the Dashboard shows up here once it's running.</p>
             </div>
         @endforelse
 

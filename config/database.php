@@ -46,6 +46,9 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
+            // Seconds a web request waits for MySQL to answer (applied in
+            // AppServiceProvider::register). Not a PDO option, so not in 'options'.
+            'read_timeout' => (int) env('DB_READ_TIMEOUT', 30),
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
@@ -61,6 +64,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                // Give up connecting after 5s instead of hanging. The read side
+                // (a query that never returns) is capped in AppServiceProvider.
+                PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 5),
             ]) : [],
         ],
 
@@ -81,6 +87,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                // Give up connecting after 5s instead of hanging. The read side
+                // (a query that never returns) is capped in AppServiceProvider.
+                PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 5),
             ]) : [],
         ],
 

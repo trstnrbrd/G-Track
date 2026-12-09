@@ -4,6 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        {{-- Keeps the login alive while the app is open (resources/js/app.js). --}}
+        <meta name="gtrack-keepalive" content="{{ route('keep-alive') }}">
 
         <title>{{ config('app.name', 'GTrack') }}</title>
 
@@ -85,9 +87,11 @@
                 $nav[] = ['label' => 'User Management', 'url' => route('user-management'), 'active' => request()->routeIs('user-management'),
                     'icon' => 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z'];
             }
-            $activeLabel = request()->routeIs('settings')
-                ? 'Settings'
-                : (collect($nav)->firstWhere('active', true)['label'] ?? 'Dashboard');
+            $activeLabel = match (true) {
+                request()->routeIs('settings') => 'Settings',
+                request()->routeIs('search') => 'Search',
+                default => collect($nav)->firstWhere('active', true)['label'] ?? 'Dashboard',
+            };
 
             // Mobile bottom bar: 4 primary tabs + a "More" sheet for the rest
             $primaryNav = array_slice($nav, 0, 4);
@@ -131,6 +135,31 @@
             <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur border-b border-gray-100 flex items-center justify-between px-4 lg:px-8">
                 <h1 class="text-lg font-bold text-gray-900">{{ $activeLabel }}</h1>
 
+                <div class="flex items-center gap-2 lg:gap-4">
+
+                {{-- Global search (SearchController). Desktop: a box, focused with "/".
+                     Phone: an icon to the search page, which has its own box. --}}
+                <form method="GET" action="{{ route('search') }}" role="search" class="hidden lg:block">
+                    <label for="global-search" class="sr-only">Search transactions</label>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                        </svg>
+                        <input id="global-search" type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}"
+                               maxlength="50" autocomplete="off" placeholder="Reference, number or amount"
+                               x-data
+                               @keydown.window.slash="if (! ['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName) && ! $event.target.isContentEditable) { $event.preventDefault(); $el.focus(); $el.select(); }"
+                               class="h-9 w-72 rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-8 text-sm text-gray-900 placeholder-gray-400 focus:border-gcash-500 focus:ring-2 focus:ring-gcash-500">
+                        <kbd class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-gray-200 px-1.5 text-[11px] font-sans text-gray-400">/</kbd>
+                    </div>
+                </form>
+                <a href="{{ route('search') }}" aria-label="Search"
+                   class="lg:hidden flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 {{ request()->routeIs('search') ? 'bg-gray-100' : '' }}">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                    </svg>
+                </a>
+
                 {{-- Account dropdown --}}
                 <div x-data="{ open: false }" class="relative">
                     <button @click="open = !open"
@@ -171,6 +200,7 @@
                             </button>
                         </div>
                     </div>
+                </div>
                 </div>
             </header>
 

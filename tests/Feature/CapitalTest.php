@@ -250,7 +250,7 @@ class CapitalTest extends TestCase
         $this->withPuhunan(75000);
         $this->entry('borrow', 30000, 'cash', ['purpose' => 'grocery']);
 
-        $this->actingAs($this->user)->post(route('day.end'))->assertRedirect();
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])->assertRedirect();
         $this->actingAs($this->user)->post(route('day.start'), ['starting_gcash' => 50000, 'starting_cash' => 10000])->assertRedirect();
 
         $this->assertSame(2, CapitalEntry::count());

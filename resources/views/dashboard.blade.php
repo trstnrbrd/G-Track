@@ -21,6 +21,8 @@
         @csrf
         <input type="hidden" name="starting_gcash" id="form-starting-gcash">
         <input type="hidden" name="starting_cash" id="form-starting-cash">
+        <input type="hidden" name="counted_cash" id="form-counted-cash">
+        <input type="hidden" name="count_note" id="form-count-note">
     </form>
 
     {{-- ============================================================ --}}
@@ -206,9 +208,8 @@
     <script>
         window.GTRACK_SESSION_ACTIVE = @json($sessionActive);
 
-        // Hex values of the gcash-600 / red-600 tokens, for SweetAlert's own buttons.
+        // Hex value of the gcash-600 token, for SweetAlert's own buttons.
         const GTRACK_ACCENT = '#1F5AE0';
-        const GTRACK_DANGER = '#DC2626';
 
         function cashAction(type) {
             if (!window.GTRACK_SESSION_ACTIVE) {
@@ -286,16 +287,93 @@
             });
         }
 
+        // End Day asks for the counted drawer (decision D2) and shows kulang /
+        // sobra live against what the system expects. Mirrors
+        // DailySessionController::end(): counted required, ≥ 0; note optional.
+        const GTRACK_EXPECTED_CASH = @json(round((float) $balance->cash_balance, 2));
+
+        function peso(value) {
+            return '₱' + Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function confirmEndDay() {
             Swal.fire({
-                title: 'End the day?',
-                html: 'This closes the session and records the closing balances. The cash balance resets to ₱0; the GCash balance carries over to tomorrow.',
-                icon: 'warning',
+                title: 'End the day',
+                html: `
+                    <div class="text-left space-y-4 mt-4">
+                        <div class="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2.5">
+                            <span class="text-sm text-gray-600">Expected cash in drawer</span>
+                            <span class="text-sm font-semibold text-gray-900 tabular-nums">${peso(GTRACK_EXPECTED_CASH)}</span>
+                        </div>
+                        <div>
+                            <label for="counted_cash" class="block text-sm font-medium text-gray-700 mb-1">Cash counted <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₱</span>
+                                <input type="number" id="counted_cash" step="0.01" min="0" inputmode="decimal"
+                                    class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg tabular-nums focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500"
+                                    placeholder="Count the drawer">
+                            </div>
+                            <p id="count_result" class="mt-1.5 text-sm font-medium" aria-live="polite"></p>
+                        </div>
+                        <div>
+                            <label for="count_note" class="block text-sm font-medium text-gray-700 mb-1">Note <span class="text-gray-400 font-normal">(optional)</span></label>
+                            <input type="text" id="count_note" maxlength="150"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500"
+                                placeholder="e.g. ₱100 used for change, will return">
+                        </div>
+                        <p class="text-xs text-gray-500">Closing resets cash to ₱0. The GCash balance carries over to tomorrow.</p>
+                    </div>
+                `,
                 showCancelButton: true,
                 confirmButtonText: 'End day',
-                confirmButtonColor: GTRACK_DANGER,
                 cancelButtonText: 'Cancel',
-            }).then((r) => { if (r.isConfirmed) document.getElementById('day-form').submit(); });
+                customClass: {
+                    popup: 'rounded-xl',
+                    confirmButton: 'px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition',
+                    cancelButton: 'px-5 py-2.5 bg-surface border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition'
+                },
+                buttonsStyling: false,
+                didOpen: () => {
+                    const input = document.getElementById('counted_cash');
+                    const result = document.getElementById('count_result');
+
+                    // Live: the difference appears as you type, in amber when off.
+                    input.addEventListener('input', () => {
+                        Swal.resetValidationMessage();
+                        const counted = parseFloat(input.value);
+                        if (input.value === '' || isNaN(counted)) {
+                            result.textContent = '';
+                            return;
+                        }
+                        const diff = Math.round((counted - GTRACK_EXPECTED_CASH) * 100) / 100;
+                        result.className = 'mt-1.5 text-sm font-medium ' + (diff === 0 ? 'text-gray-600' : 'text-amber-600');
+                        result.textContent = diff === 0
+                            ? 'Matches what was expected.'
+                            : (diff < 0 ? 'Short by ' + peso(-diff) + ' (kulang)' : 'Over by ' + peso(diff) + ' (sobra)');
+                    });
+                    input.focus();
+                },
+                preConfirm: () => {
+                    const raw = document.getElementById('counted_cash').value;
+                    const counted = parseFloat(raw);
+
+                    if (raw === '' || isNaN(counted)) {
+                        Swal.showValidationMessage('Count the cash in the drawer and enter it.');
+                        return false;
+                    }
+                    if (counted < 0) {
+                        Swal.showValidationMessage('The count can’t be negative.');
+                        return false;
+                    }
+
+                    return { counted, note: document.getElementById('count_note').value.trim() };
+                }
+            }).then((r) => {
+                if (! r.isConfirmed) return;
+                document.getElementById('form-counted-cash').value = r.value.counted;
+                document.getElementById('form-count-note').value = r.value.note;
+                document.getElementById('day-form').submit();
+            });
         }
     </script>
 

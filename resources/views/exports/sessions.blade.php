@@ -57,7 +57,16 @@
                             @endif
                         </td>
                         <td class="right">₱{{ number_format($session->opening_cash_balance, 2) }}</td>
-                        <td class="right">{{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}</td>
+                        <td class="right">
+                            {{ $session->closing_cash_balance === null ? '—' : '₱'.number_format($session->closing_cash_balance, 2) }}
+                            {{-- The End Day drawer count against it (kulang / sobra). --}}
+                            @php($variance = $session->cashVariance())
+                            @if ($variance !== null && $variance != 0)
+                                <br><span style="font-size: 7pt; color: #B45309;">counted ₱{{ number_format((float) $session->counted_cash, 2) }} · {{ $variance < 0 ? 'short' : 'over' }} ₱{{ number_format(abs($variance), 2) }}</span>
+                            @elseif ($variance !== null)
+                                <br><span class="muted" style="font-size: 7pt;">counted · matches</span>
+                            @endif
+                        </td>
                         <td class="right">₱{{ number_format($session->opening_gcash_balance, 2) }}</td>
                         <td class="right">{{ $session->closing_gcash_balance === null ? '—' : '₱'.number_format($session->closing_gcash_balance, 2) }}</td>
                         <td class="right">{{ number_format($session->transactions_count) }}</td>

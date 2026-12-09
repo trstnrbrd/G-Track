@@ -20,14 +20,17 @@ class HistoryController extends Controller
     {
         $filters = $this->filters($request);
 
-        $query = Transaction::query()->with('user');
+        $query = Transaction::query()->with(['user', 'session', 'voidedBy']);
         $this->applyFilters($query, $filters);
 
+        // Totals skip voided rows; the list below still shows them, struck through.
+        $counted = (clone $query)->counted();
+
         $summary = [
-            'cash_in' => (float) (clone $query)->where('type', Transaction::TYPE_CASH_IN)->sum('amount'),
-            'cash_out' => (float) (clone $query)->where('type', Transaction::TYPE_CASH_OUT)->sum('amount'),
-            'service_charge' => (float) (clone $query)->sum('service_charge'),
-            'count' => (clone $query)->count(),
+            'cash_in' => (float) (clone $counted)->where('type', Transaction::TYPE_CASH_IN)->sum('amount'),
+            'cash_out' => (float) (clone $counted)->where('type', Transaction::TYPE_CASH_OUT)->sum('amount'),
+            'service_charge' => (float) (clone $counted)->sum('service_charge'),
+            'count' => (clone $counted)->count(),
         ];
 
         $transactions = $query
@@ -85,6 +88,7 @@ class HistoryController extends Controller
 
             $query->where(function (Builder $q) use ($search) {
                 $q->where('reference_number', 'like', "%{$search}%")
+                    ->orWhere('voided_reference', 'like', "%{$search}%")
                     ->orWhere('mobile_number', 'like', "%{$search}%");
             });
         }

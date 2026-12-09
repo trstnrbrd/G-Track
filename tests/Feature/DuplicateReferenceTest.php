@@ -6,6 +6,7 @@ use App\Models\Balance;
 use App\Models\DailySession;
 use App\Models\Transaction;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -103,7 +104,7 @@ class DuplicateReferenceTest extends TestCase
     {
         $this->record(['reference_number' => 'DB-LEVEL-REF']);
 
-        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        $this->expectException(UniqueConstraintViolationException::class);
 
         Transaction::create([
             'daily_session_id' => DailySession::active()->id,

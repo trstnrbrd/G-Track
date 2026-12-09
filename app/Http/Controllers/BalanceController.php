@@ -30,6 +30,7 @@ class BalanceController extends Controller
 
         $totals = Transaction::query()
             ->selectRaw('daily_session_id, count(*) as txn_count, sum(service_charge) as earnings')
+            ->counted()
             ->whereIn('daily_session_id', $sessions->pluck('id'))
             ->groupBy('daily_session_id')
             ->get()

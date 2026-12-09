@@ -81,7 +81,7 @@ class DailySessionTest extends TestCase
     {
         $this->startDay(5000, 3000);
 
-        $this->actingAs($this->user)->post(route('day.end'))->assertRedirect();
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])->assertRedirect();
 
         $session = DailySession::sole();
         $this->assertFalse($session->isActive());
@@ -101,7 +101,7 @@ class DailySessionTest extends TestCase
     public function test_a_new_day_can_be_started_after_the_previous_one_is_closed(): void
     {
         $this->startDay(5000, 3000);
-        $this->actingAs($this->user)->post(route('day.end'));
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0]);
 
         $this->startDay(5000, 1000)->assertRedirect()->assertSessionHas('swal.icon', 'success');
 
@@ -111,7 +111,7 @@ class DailySessionTest extends TestCase
 
     public function test_ending_a_day_that_was_never_started_changes_nothing(): void
     {
-        $this->actingAs($this->user)->post(route('day.end'))
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0])
             ->assertRedirect()
             ->assertSessionHas('swal.icon', 'info');
 

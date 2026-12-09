@@ -16,10 +16,18 @@
     $failedEdit = $errors->editTransaction->any()
         ? \App\Models\Transaction::find(old('transaction_id'))
         : null;
+
+    // Same for a void the server refused (the reason was missing).
+    $failedVoid = $errors->voidTransaction->any()
+        ? \App\Models\Transaction::find(old('transaction_id'))
+        : null;
 @endphp
 
 <div x-data="editTransactionModal({
         failed: @js($failedEdit?->editPayload()),
+        failedVoid: @js($failedVoid?->editPayload()),
+        voidDraft: @js(old('void_reason', '')),
+        voidServerError: @js($errors->voidTransaction->first('void_reason')),
         draft: @js(['mobile' => old('mobile_number'), 'reference' => old('reference_number')]),
         rejected: @js([
             'mobile' => $errors->editTransaction->has('mobile_number'),
@@ -139,6 +147,48 @@
                 Change the number or the reference to save.
             </p>
         </form>
+
+        {{-- Void: the owner only, today's open day only (the server decides;
+             voidUrl is only sent when it would allow it). Hidden behind a
+             second step so it can't be hit by accident. --}}
+        <div x-show="voidUrl" x-cloak class="mt-5 border-t border-gray-200 pt-4">
+            <button type="button" x-show="! voiding" @click="voiding = true; $nextTick(() => $refs.voidReason.focus())"
+                    class="text-sm font-medium text-red-600 hover:text-red-700">
+                Void this transaction…
+            </button>
+
+            <form x-show="voiding" method="POST" :action="voidUrl" @submit="voidSubmitting = true" class="space-y-3">
+                @csrf
+                <input type="hidden" name="transaction_id" :value="id">
+
+                <p class="text-sm text-gray-700">
+                    Voiding moves the balances back as if it never happened and leaves it out of every total.
+                    It stays in History, struck through. Record the correct one afterwards.
+                </p>
+
+                <div>
+                    <label for="void_reason" class="block text-sm font-medium text-gray-700 mb-1">Reason <span class="text-red-500">*</span></label>
+                    <input id="void_reason" x-ref="voidReason" type="text" name="void_reason" x-model="voidReason"
+                           @input="voidServerError = ''" @blur="voidTouched = true"
+                           maxlength="150" autocomplete="off" placeholder="e.g. Wrong amount, should be ₱1,500"
+                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 transition"
+                           :class="voidReasonError ? 'border-red-400 focus:ring-red-400 focus:border-red-400' : 'border-gray-300 focus:ring-gcash-500 focus:border-gcash-500'">
+                    <p x-show="voidReasonError" x-cloak class="mt-1 text-xs text-red-600" x-text="voidReasonError"></p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" @click="voiding = false"
+                            class="flex-1 py-2.5 rounded-xl font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition">
+                        Keep it
+                    </button>
+                    <button type="submit" :disabled="! voidReasonOk || voidSubmitting"
+                            class="flex-1 py-2.5 rounded-xl font-semibold text-white bg-red-600 hover:bg-red-700 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span x-text="voidSubmitting ? 'Voiding…' : 'Void ' + amount"></span>
+                    </button>
+                </div>
+                <p x-show="! voidReasonOk && ! voidReasonError" class="text-xs text-gray-500 text-center">Type a reason to void.</p>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -161,12 +211,39 @@
             reference: '',
             original: { mobile: '', reference: '' },
 
+            voidUrl: null,
+            voiding: false,
+            voidReason: '',
+            voidTouched: false,
+            voidSubmitting: false,
+            voidServerError: config.voidServerError || '',
+
             init() {
                 // The server rejected the last save: reopen with what was typed.
                 if (config.failed) {
                     this.show(config.failed, config.draft);
                     this.serverErrors = true;
                 }
+                if (config.failedVoid) {
+                    this.show(config.failedVoid);
+                    this.voiding = true;
+                    this.voidReason = config.voidDraft || '';
+                    this.voidTouched = true;
+                    this.voidServerError = config.voidServerError || '';
+                }
+            },
+
+            // ---- Void ----------------------------------------------------------
+            // Mirrors TransactionController::void(): required, 3–150 characters.
+
+            get voidReasonOk() {
+                return this.voidReason.trim().length >= 3;
+            },
+
+            get voidReasonError() {
+                if (this.voidServerError) return this.voidServerError;
+                if (! this.voidTouched || this.voidReasonOk) return null;
+                return 'Say why it\'s being voided.';
             },
 
             show(txn, draft = null) {
@@ -179,6 +256,12 @@
                 this.reference = draft ? (draft.reference || '') : this.original.reference;
                 this.serverErrors = false;
                 this.submitting = false;
+                this.voidUrl = txn.voidUrl || null;
+                this.voiding = false;
+                this.voidReason = '';
+                this.voidTouched = false;
+                this.voidSubmitting = false;
+                this.voidServerError = '';
                 this.open = true;
             },
 

@@ -7,8 +7,9 @@ use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\Balance;
 use App\Models\DailySession;
 use App\Models\Transaction;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
@@ -102,6 +103,9 @@ class TransactionController extends Controller
      */
     public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
+        // A voided row is a record of a mistake; its details stay as they were.
+        abort_if($transaction->isVoided(), 403, 'A voided transaction can\'t be edited.');
+
         try {
             $transaction->update($request->validated());
         } catch (UniqueConstraintViolationException) {
@@ -122,6 +126,86 @@ class TransactionController extends Controller
             'showConfirmButton' => false,
             'timer' => 2200,
             'timerProgressBar' => true,
+        ]);
+    }
+
+    /**
+     * Void a wrong transaction: reverse exactly what it did to the balances and
+     * stop counting it. The owner only (route middleware), and only while its
+     * day is still open — see Transaction::canBeVoidedBy().
+     *
+     * The row stays, struck through, with who voided it, when and why. Its
+     * reference moves to voided_reference so the corrected transaction — the
+     * same real GCash transfer — can be recorded with it.
+     */
+    public function void(Request $request, Transaction $transaction): RedirectResponse
+    {
+        $data = $request->validateWithBag('voidTransaction', [
+            'void_reason' => ['required', 'string', 'min:3', 'max:150'],
+        ], [
+            'void_reason.required' => 'Say why it\'s being voided.',
+            'void_reason.min' => 'Say why it\'s being voided.',
+        ]);
+
+        try {
+            $deltas = DB::transaction(function () use ($request, $transaction, $data) {
+                // The day first, then the row, then the balance: the same order
+                // as recording, so the two can't deadlock each other.
+                $session = DailySession::activeLocked();
+                $transaction = Transaction::query()->lockForUpdate()->findOrFail($transaction->id);
+
+                if ($transaction->isVoided()) {
+                    throw new \DomainException('This transaction was already voided.');
+                }
+
+                if (! $session || $transaction->daily_session_id !== $session->id) {
+                    throw new \DomainException(
+                        'Only transactions from the day that is open now can be voided. '
+                        .'A closed day\'s cash was already counted out at End Day.'
+                    );
+                }
+
+                $original = $transaction->balanceDeltas();
+                $reverse = ['gcash' => -$original['gcash'], 'cash' => -$original['cash']];
+
+                $balance = Balance::locked();
+
+                if (! $balance->canAbsorb($reverse)) {
+                    throw new \DomainException(
+                        'Voiding this would take a balance below zero. '
+                        .$this->insufficientFundsMessage($balance, $reverse)
+                    );
+                }
+
+                $balance->applyDeltas($reverse);
+
+                $transaction->forceFill([
+                    'voided_at' => now(),
+                    'voided_by' => $request->user()->id,
+                    'void_reason' => trim($data['void_reason']),
+                    'voided_reference' => $transaction->reference_number,
+                    'reference_number' => null,
+                ])->save();
+
+                return $reverse;
+            });
+        } catch (\DomainException $e) {
+            return back()->with('swal', [
+                'icon' => 'error',
+                'title' => 'Not voided',
+                'text' => $e->getMessage(),
+            ]);
+        }
+
+        $describe = fn (float $delta, string $label): string => sprintf(
+            '%s %s ₱%s', $label, $delta >= 0 ? '+' : '−', number_format(abs($delta), 2),
+        );
+
+        return back()->with('swal', [
+            'icon' => 'success',
+            'title' => 'Transaction voided',
+            'text' => 'Balances moved back: '.$describe($deltas['cash'], 'Cash').', '
+                .$describe($deltas['gcash'], 'GCash').'. Record the correct one if needed.',
         ]);
     }
 

@@ -101,7 +101,7 @@ class CloseStaleSessionsTest extends TestCase
     {
         $this->openSessionStartedHoursAgo(2);
 
-        $this->actingAs($this->user)->post(route('day.end'));
+        $this->actingAs($this->user)->post(route('day.end'), ['counted_cash' => 0]);
 
         $this->assertFalse((bool) DailySession::sole()->auto_closed);
     }

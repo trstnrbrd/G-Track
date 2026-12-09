@@ -4,7 +4,16 @@
 
      The modal itself is partials/edit-transaction-modal and must be included on
      the page. This is a plain onclick rather than an Alpine @click so it works
-     inside table rows and lists that sit outside any x-data scope. --}}
+     inside table rows and lists that sit outside any x-data scope.
+
+     A voided row can't be edited: it shows a "Voided" tag instead, with who,
+     when and why on hover / long-press. --}}
+@if ($transaction->isVoided())
+<span title="Voided {{ $transaction->voided_at->format('M j, g:i A') }}{{ $transaction->voidedBy ? ' by '.$transaction->voidedBy->name : '' }}: {{ $transaction->void_reason }}"
+      {{ $attributes->class(['inline-flex items-center rounded-full border border-gray-300 px-2 py-0.5 text-[11px] font-semibold text-gray-600']) }}>
+    Voided
+</span>
+@else
 <button type="button"
         onclick="gtrackEditTransaction(@js($transaction->editPayload()))"
         aria-label="Edit mobile number and reference"
@@ -22,3 +31,4 @@
         <span class="text-xs font-semibold">Edit number / reference</span>
     @endif
 </button>
+@endif

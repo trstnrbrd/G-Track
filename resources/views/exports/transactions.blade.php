@@ -48,11 +48,12 @@
                         <td class="nowrap">{{ $txn->created_at->format('M j, Y') }}</td>
                         <td class="muted nowrap">{{ $txn->created_at->format('g:i A') }}</td>
                         {{-- Colored by the balance that receives money, as in the app. --}}
-                        <td><span class="dot {{ $txn->isCashIn() ? 'cash' : 'gcash' }}"></span>{{ $txn->isCashIn() ? 'Cash in' : 'Cash out' }}</td>
+                        <td><span class="dot {{ $txn->isCashIn() ? 'cash' : 'gcash' }}"></span>{{ $txn->isCashIn() ? 'Cash in' : 'Cash out' }}@if ($txn->isVoided()) <strong>· VOID</strong>@endif</td>
                         <td class="mono">{{ $txn->mobile_number ?: '—' }}</td>
-                        <td class="mono wrap">{{ $txn->reference_number ?: '—' }}</td>
+                        <td class="mono wrap">{{ $txn->displayReference() ?: '—' }}</td>
                         {{-- Unsigned on purpose: a cash out lowers cash but raises GCash. --}}
-                        <td class="right nowrap"><strong>₱{{ number_format($txn->amount, 2) }}</strong></td>
+                        {{-- A voided row is struck through and left out of every total above. --}}
+                        <td class="right nowrap" @if ($txn->isVoided()) style="text-decoration: line-through;" @endif><strong>₱{{ number_format($txn->amount, 2) }}</strong></td>
                         <td class="right nowrap">₱{{ number_format($txn->service_charge, 2) }}</td>
                         <td>{{ $txn->charge_paid_in === 'gcash' ? 'GCash' : 'Cash' }}</td>
                         <td class="muted">{{ $txn->user?->name ?? '—' }}</td>

@@ -97,6 +97,7 @@
                     </svg>
                     <p class="text-sm font-medium">No transactions found</p>
                     <p class="text-xs mt-1">Try widening the date range or clearing the search.</p>
+                    <a href="{{ route('history') }}" class="mt-4 inline-block text-sm font-medium text-gcash-600 hover:text-gcash-700">Clear filters</a>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -131,12 +132,12 @@
                                         </span>
                                     </td>
                                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700 font-mono">{{ $txn->mobile_number ?: '—' }}</td>
-                                    <td class="px-4 py-4 whitespace-nowrap text-sm font-bold text-gray-900 text-right tabular-nums">₱{{ number_format($txn->amount, 2) }}</td>
+                                    <td @class(['px-4 py-4 whitespace-nowrap text-sm font-bold text-right tabular-nums', 'text-gray-900' => ! $txn->isVoided(), 'text-gray-400 line-through' => $txn->isVoided()])>₱{{ number_format($txn->amount, 2) }}</td>
                                     <td class="px-4 py-4 whitespace-nowrap text-right">
                                         <span class="text-sm text-gray-700 tabular-nums">₱{{ number_format($txn->service_charge, 2) }}</span>
                                         <span class="block text-[11px] text-gray-400">via {{ $txn->charge_paid_in === 'gcash' ? 'GCash' : 'cash' }}</span>
                                     </td>
-                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">{{ $txn->reference_number ?: '—' }}</td>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">{{ $txn->displayReference() ?: '—' }}</td>
                                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{{ $txn->user?->name ?? '—' }}</td>
                                     <td class="px-4 py-2 whitespace-nowrap text-right">
                                         <x-edit-transaction-button :transaction="$txn" />
@@ -210,10 +211,10 @@
                             {{ $txn->isCashIn() ? 'Cash In' : 'Cash Out' }}
                         </span>
                         <p class="text-sm text-gray-700 mt-1 truncate font-mono leading-tight">{{ $txn->mobile_number ?: '—' }}</p>
-                        <p class="text-xs text-gray-500 font-mono truncate leading-tight">Ref {{ $txn->reference_number ?: 'N/A' }}</p>
+                        <p class="text-xs text-gray-500 font-mono truncate leading-tight">Ref {{ $txn->displayReference() ?: 'N/A' }}</p>
                     </div>
                     <div class="flex shrink-0 flex-col items-end text-right">
-                        <p class="text-base font-bold text-gray-900 tabular-nums leading-tight">₱{{ number_format($txn->amount, 2) }}</p>
+                        <p @class(['text-base font-bold tabular-nums leading-tight', 'text-gray-900' => ! $txn->isVoided(), 'text-gray-400 line-through' => $txn->isVoided()])>₱{{ number_format($txn->amount, 2) }}</p>
                         <p class="text-[11px] leading-tight">
                             <span class="text-amber-600 font-medium">+₱{{ number_format($txn->service_charge, 2) }} fee</span>
                             <span class="text-gray-500">· {{ $txn->created_at->format('g:i A') }}</span>
@@ -229,6 +230,7 @@
                 </svg>
                 <p class="text-sm font-medium">No transactions found</p>
                 <p class="text-xs mt-1">Try widening the date range.</p>
+                <a href="{{ route('history') }}" class="mt-3 inline-block text-sm font-medium text-gcash-600">Clear filters</a>
             </div>
         @endforelse
 

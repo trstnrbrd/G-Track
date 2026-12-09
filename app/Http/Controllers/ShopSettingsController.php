@@ -82,9 +82,9 @@ class ShopSettingsController extends Controller
             ])->errorBag('quickAmounts');
         }
 
-        sort($amounts);
+        sort($amounts); // also re-indexes, so the stored JSON is a plain list
 
-        Setting::put(ShopSettings::QUICK_AMOUNTS, array_values($amounts), $request->user()->id);
+        Setting::put(ShopSettings::QUICK_AMOUNTS, $amounts, $request->user()->id);
 
         return back()->with('swal', [
             'icon' => 'success',

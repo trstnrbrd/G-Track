@@ -80,6 +80,17 @@ Start MySQL, then run `php artisan serve` and `npm run dev`. To build assets for
 php artisan test
 ```
 
+## Checks
+
+Every commit runs these automatically (Husky); GitHub Actions runs them again on every push and pull request.
+
+```bash
+composer check     # PHP: code style (Pint), static analysis (Larastan), tests (PHPUnit)
+npm run check      # JS: ESLint, typecheck (tsc on the JS), tests (Vitest)
+```
+
+`composer format` and `npm run lint:fix` fix style problems for you.
+
 ## Core money rules
 
 ### Cash-in and cash-out
@@ -136,6 +147,7 @@ History exports follow the page's date, type, and search filters. Balance export
 | Page has no styling or scripts     | Run `npm run dev`, or `npm run build` for built assets; then hard-refresh the browser. |
 | Composer cannot extract packages   | Enable PHP's `zip` extension or install an unzip utility.                              |
 | PHP version error                  | Confirm the CLI PHP version is 8.2 or later (`php --version`).                         |
+| Every page is white / loads forever, or "Something went wrong" (500) on every page | MySQL is probably hung. XAMPP → MySQL → Stop (if it won't stop: Task Manager → `mysqld.exe` → End task) → Start. Details and how to confirm: [docs/database.md → Troubleshooting MySQL](docs/database.md#troubleshooting-mysql). |
 
 ## Project map
 
