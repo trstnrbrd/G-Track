@@ -83,6 +83,7 @@ class ExportController extends Controller
         ];
 
         $rows = (clone $inRange)
+            ->with('adjustments')
             ->withCount(['transactions' => fn ($q) => $q->counted()])
             ->withSum(['transactions' => fn ($q) => $q->counted()], 'service_charge')
             ->orderBy('started_at')

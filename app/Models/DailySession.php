@@ -144,6 +144,12 @@ class DailySession extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    /** @return HasMany<BalanceAdjustment, $this> */
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(BalanceAdjustment::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

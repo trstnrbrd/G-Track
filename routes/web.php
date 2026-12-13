@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BalanceAdjustmentController;
 use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\CapitalController;
 use App\Http\Controllers\DailySessionController;
@@ -41,6 +42,9 @@ Route::get('/store', [StoreSaleController::class, 'index'])
 // Owner-only: hiding the nav link isn't access control, the `owner` middleware is.
 Route::middleware(['auth', 'owner'])->group(function () {
     Route::get('/capital', [CapitalController::class, 'index'])->name('capital');
+
+    // Correct a balance outside a transaction (found / lost money, a GCash fee, a miscount)
+    Route::post('/balance/adjustments', [BalanceAdjustmentController::class, 'store'])->name('balance.adjustments.store');
 
     Route::get('/user-management', [UserManagementController::class, 'index'])->name('user-management');
     Route::post('/user-management', [UserManagementController::class, 'store'])->name('user-management.store');

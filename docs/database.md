@@ -14,7 +14,7 @@ users ─┬─< transactions >── daily_sessions (no FK yet, see gaps)
        ├─< daily_sessions
        ├─< store_sales >──── daily_sessions
        ├─< capital_entries >─ daily_sessions (nullable)
-       ├─< balance_adjustments          (unused so far)
+       ├─< balance_adjustments >── daily_sessions (nullable)
        └─< settings.updated_by
 
 balances        single row: the live till
@@ -111,12 +111,13 @@ The puhunan / utang ledger. Owner only.
 
 Derived, never stored: puhunan = Σ capital; utang = Σ borrow − Σ repay. Can't repay more than is owed.
 
-### `balance_adjustments` — unused
+### `balance_adjustments`
 
-Model and table exist, nothing reads or writes them yet. Phase 2.3 builds on it.
+Owner-only corrections to one balance (found / missing money, a GCash fee, a miscount), always with a reason. Written by `BalanceAdjustmentController`, shown per day on the Balance page and in the Daily Balance PDF. Never earnings. Top-ups and loans are `capital_entries`, not this.
 
 | Column | Type |
 |---|---|
+| `daily_session_id` | FK daily_sessions, nullable (rows before 2026-12-13 have none) |
 | `user_id` | FK users, nullOnDelete |
 | `account` | enum gcash / cash |
 | `direction` | enum add / subtract |
@@ -176,7 +177,7 @@ Ranked. Phase numbers refer to [implementation.md](implementation.md).
 |---|---|---|---|---|
 | 1 ✅ | No way to void a wrong transaction | Done 2026-12-09 | void columns on `transactions` | 2.1 |
 | 2 ✅ | No hand count at End Day | Done 2026-12-09 | `counted_cash`, `count_note` on `daily_sessions` | 2.2 |
-| 3 | `balance_adjustments` unused, no `daily_session_id` | No audited corrections | Add the column, build the UI | 2.3 |
+| 3 ✅ | `balance_adjustments` unused, no `daily_session_id` | Done 2026-12-13 | `daily_session_id` + UI | 2.3 |
 | 4 | Users can only be hard-deleted | History loses names | `deactivated_at` on `users` | 3.1 |
 | 5 | `transactions.daily_session_id` has no FK | Orphan rows possible | Add FK after checking for orphans | 4 |
 | 6 | No index on `transactions.created_at`; History uses `whereDate()` | Slow History/exports after a year or two | Index + range queries | 4 |

@@ -72,6 +72,19 @@
                         <td class="right">{{ number_format($session->transactions_count) }}</td>
                         <td class="right"><strong>₱{{ number_format((float) $session->transactions_sum_service_charge, 2) }}</strong></td>
                     </tr>
+                    {{-- Adjustments explain why closing ≠ opening + transactions. --}}
+                    @if ($session->adjustments->isNotEmpty())
+                        <tr class="{{ $loop->even ? 'alt' : '' }}">
+                            <td colspan="11" style="font-size: 7pt; padding-top: 0;">
+                                <span class="muted">Adjustments:</span>
+                                @foreach ($session->adjustments as $adjustment)
+                                    {{ $adjustment->account === 'cash' ? 'Cash' : 'GCash' }}
+                                    {{ $adjustment->direction === 'subtract' ? '−' : '+' }}₱{{ number_format((float) $adjustment->amount, 2) }}
+                                    <span class="muted">({{ $adjustment->reason }})</span>@if (! $loop->last) · @endif
+                                @endforeach
+                            </td>
+                        </tr>
+                    @endif
                 @endforeach
             </tbody>
         </table>

@@ -50,7 +50,7 @@ _Last reviewed: 2026-12-09, on branch `staging`. 202 tests passing._
 | 5 | `APP_DEBUG=true` | Any 500 error shows code, paths and config values to whoever is looking at the phone | 1 (go-live) |
 | 6 ✅ | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
 | 7 ✅ | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
-| 8 | `BalanceAdjustment` table exists but nothing uses it | No audited way to correct a balance | 2 |
+| 8 ✅ | `BalanceAdjustment` table exists but nothing uses it | Done 2026-12-13 (2.3) | 2 |
 | 9 | Staff can't be **deactivated**, roles can't be changed | When someone leaves, the only option is deleting them, which breaks history | 3 ❓ |
 | 10 | Nothing stops removing / demoting the **last owner** | Locks the shop out of its own owner pages | 3 |
 | 11 ✅ | `verified` middleware is on routes but email verification is off | Dead code that looks like protection | 1 |
@@ -146,7 +146,7 @@ On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat 
 
 Goal: when staff make a mistake, there's a correct, audited way to fix it, and End Day actually reconciles.
 
-2.1 and 2.2 done 2026-12-09. 2.3 is unblocked.
+2.1 and 2.2 done 2026-12-09, 2.3 done 2026-12-13. Phase 2 is complete.
 
 ### 2.1 Void a transaction ✅ (D1: owner only, open day only)
 
@@ -165,14 +165,14 @@ The right fix for a wrong amount or type is **void + re-record**, never editing 
 - [x] Balance page and the sessions PDF show the variance per day. Auto-closed days have no count, so they show "not counted".
 - [x] ~~GCash count~~: decided against (D2 = cash only).
 
-### 2.3 Balance adjustments (owner only)
+### 2.3 Balance adjustments (owner only) ✅ (done 2026-12-13)
 
-The table exists ([database.md → balance_adjustments](database.md#balance_adjustments)). Build the UI on it for corrections that aren't a transaction: a top-up, a found ₱100, a fee GCash itself charged.
+Corrections that aren't a transaction: a found ₱100, money missing, a fee GCash itself charged, a miscount. **Not** for top-ups or loans: those are capital entries, or puhunan / utang stop adding up, and the modal says so.
 
-- [ ] Owner-only route + modal: account (cash/gcash), add/subtract, amount, **required reason**.
-- [ ] Applies inside `DB::transaction()` with `Balance::locked()`; needs an open day; can't take a balance below zero.
-- [ ] Add `daily_session_id` to the table so an adjustment belongs to a day and shows on that day's Balance row.
-- [ ] Listed on the Balance page; never counted as earnings.
+- [x] Owner-only route (`balance.adjustments.store`) + modal on the Balance page: account (cash/gcash), add/subtract, amount, **required reason**, live "₱3,000 → ₱3,100" preview.
+- [x] Applies inside `DB::transaction()` with `Balance::locked()`; needs an open day; can't take a balance below zero.
+- [x] `daily_session_id` on the table, so an adjustment belongs to a day and shows on that day's Balance row and in the Daily Balance PDF.
+- [x] Never counted as earnings. `BalanceAdjustmentTest`.
 
 ---
 

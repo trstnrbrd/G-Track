@@ -26,7 +26,9 @@ class BalanceController extends Controller
         $query = DailySession::query();
         $this->applyRange($query, $range);
 
-        $sessions = $query->latest('started_at')->paginate(20)->withQueryString();
+        // Adjustments ride along so each day can show why its closing figures
+        // differ from opening + transactions.
+        $sessions = $query->with('adjustments.user')->latest('started_at')->paginate(20)->withQueryString();
 
         $totals = Transaction::query()
             ->selectRaw('daily_session_id, count(*) as txn_count, sum(service_charge) as earnings')
@@ -41,6 +43,7 @@ class BalanceController extends Controller
             'totals' => $totals,
             'range' => $range,
             'balance' => Balance::current(),
+            'activeSession' => DailySession::active(),
         ]);
     }
 
