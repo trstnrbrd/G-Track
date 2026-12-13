@@ -7,7 +7,6 @@ use App\Models\Transaction;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as PdfDocument; // aliased: PHP class names are case-insensitive, so `PDF` collides with the `Pdf` facade
 use Carbon\CarbonInterface;
-use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -26,8 +25,8 @@ class ExportController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $query = Transaction::query();
-        $this->applyTransactionFilters($query, $filters);
+        // Same filters as the History page, so the PDF matches what it shows.
+        $query = Transaction::query()->matchingFilters($filters);
 
         // Totals cover EVERY matching row, even when the table below is capped —
         // a total that silently stopped at the cap would be wrong.
@@ -201,41 +200,5 @@ class ExportController extends Controller
             (bool) $to => 'Up to '.$to->format('M j, Y'),
             default => 'All time',
         };
-    }
-
-    private function applyTransactionFilters(Builder $query, array $filters): void
-    {
-        // Same default as the History page, so the PDF matches what it shows.
-        match ($filters['range'] ?? 'all') {
-            'today' => $query->whereDate('created_at', today()),
-            'week' => $query->where('created_at', '>=', today()->subDays(6)),
-            'month' => $query->where('created_at', '>=', now()->startOfMonth()),
-            'last30' => $query->where('created_at', '>=', today()->subDays(29)),
-            'custom' => $this->applyCustomRange($query, $filters),
-            default => null,
-        };
-
-        if (($filters['type'] ?? 'all') !== 'all') {
-            $query->where('type', $filters['type']);
-        }
-
-        if ($search = $filters['search'] ?? null) {
-            $query->where(function (Builder $q) use ($search) {
-                $q->where('reference_number', 'like', "%{$search}%")
-                    ->orWhere('voided_reference', 'like', "%{$search}%")
-                    ->orWhere('mobile_number', 'like', "%{$search}%");
-            });
-        }
-    }
-
-    private function applyCustomRange(Builder $query, array $filters): void
-    {
-        if ($filters['from'] ?? null) {
-            $query->whereDate('created_at', '>=', $filters['from']);
-        }
-
-        if ($filters['to'] ?? null) {
-            $query->whereDate('created_at', '<=', $filters['to']);
-        }
     }
 }

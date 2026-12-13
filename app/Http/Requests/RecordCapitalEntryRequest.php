@@ -24,7 +24,7 @@ class RecordCapitalEntryRequest extends FormRequest
                 CapitalEntry::KIND_CAPITAL,
             ])],
 
-            'amount' => ['required', 'numeric', 'gt:0', 'max:10000000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:10000000'],
 
             // 'none' = nothing moved. A borrow always takes the money from
             // somewhere, so it must name the balance.

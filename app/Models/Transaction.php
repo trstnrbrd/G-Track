@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FiltersByDay;
 use App\Support\ShopSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
+    use FiltersByDay;
+
     public const TYPE_CASH_IN = 'cash_in';
 
     public const TYPE_CASH_OUT = 'cash_out';
@@ -44,6 +47,41 @@ class Transaction extends Model
     public function scopeCounted(Builder $query): void
     {
         $query->whereNull('voided_at');
+    }
+
+    /**
+     * The History filters (range, type, search, custom from/to), shared by the
+     * History page and its PDF export so the two can never disagree.
+     *
+     * @param  Builder<Transaction>  $query
+     * @param  array{range?: ?string, type?: ?string, search?: ?string, from?: ?string, to?: ?string}  $filters
+     */
+    public function scopeMatchingFilters(Builder $query, array $filters): void
+    {
+        match ($filters['range'] ?? 'all') {
+            'today' => $query->createdOnDay(today()),
+            // A rolling 7 days, not Monday-to-now: on a Monday morning "this
+            // week" would be empty even though yesterday's rows exist.
+            'week' => $query->createdFromDay(today()->subDays(6)),
+            'month' => $query->createdFromDay(now()->startOfMonth()),
+            'last30' => $query->createdFromDay(today()->subDays(29)),
+            'custom' => $query
+                ->when($filters['from'] ?? null, fn (Builder $q, string $from) => $q->createdFromDay($from))
+                ->when($filters['to'] ?? null, fn (Builder $q, string $to) => $q->createdUpToDay($to)),
+            default => null,
+        };
+
+        if (($filters['type'] ?? 'all') !== 'all') {
+            $query->where('type', $filters['type']);
+        }
+
+        if ($search = $filters['search'] ?? null) {
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('reference_number', 'like', "%{$search}%")
+                    ->orWhere('voided_reference', 'like', "%{$search}%")
+                    ->orWhere('mobile_number', 'like', "%{$search}%");
+            });
+        }
     }
 
     public function isVoided(): bool

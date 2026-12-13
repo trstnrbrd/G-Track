@@ -24,7 +24,7 @@ class StoreSaleController extends Controller
         // "Today" is the calendar day, like the History page — not the open
         // session, which would read ₱0.00 the moment End Day is pressed and
         // make the sales look like they had vanished.
-        $today = StoreSale::query()->whereDate('created_at', today());
+        $today = StoreSale::query()->createdOnDay(today());
 
         $summary = [
             'moved_today' => (float) (clone $today)->sum('amount'),

@@ -22,7 +22,7 @@ class BalanceAdjustmentController extends Controller
         $data = $request->validateWithBag('adjustBalance', [
             'account' => ['required', Rule::in([BalanceAdjustment::ACCOUNT_CASH, BalanceAdjustment::ACCOUNT_GCASH])],
             'direction' => ['required', Rule::in([BalanceAdjustment::ADD, BalanceAdjustment::SUBTRACT])],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:10000000'],
             'reason' => ['required', 'string', 'min:3', 'max:255'],
         ], [
             'reason.required' => 'Say why the balance is being changed.',

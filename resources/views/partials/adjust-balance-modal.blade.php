@@ -201,6 +201,8 @@
             get amountError() {
                 if (! this.touched.amount && this.amount === '') return null;
                 if (this.amount === '') return 'Enter an amount.';
+                // Mirrors 'decimal:0,2' on the server.
+                if (! /^\d+(\.\d{1,2})?$/.test(String(this.amount).trim())) return 'Use at most 2 decimal places (centavos).';
                 if (this.amountValue <= 0) return 'The amount must be more than ₱0.';
                 if (this.amountValue > 10000000) return 'That amount is too large.';
                 return null;
@@ -215,6 +217,7 @@
             get blockedReason() {
                 if (! config.dayOpen) return 'Start the day first.';
                 if (this.amountValue <= 0) return 'Enter an amount.';
+                if (this.amountError) return this.amountError;
                 if (this.amountValue > 10000000) return 'That amount is too large.';
                 if (this.shortfall) return 'That would take ' + (this.account === 'cash' ? 'cash' : 'GCash') + ' below zero.';
                 if (this.reason.trim().length < 3) return 'Type a reason.';

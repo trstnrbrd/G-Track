@@ -26,7 +26,7 @@ class StoreTransactionRequest extends FormRequest
         return [
             'type' => ['required', Rule::in([Transaction::TYPE_CASH_IN, Transaction::TYPE_CASH_OUT])],
 
-            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:1000000'],
 
             'charge_paid_in' => ['required', Rule::in([Transaction::PAID_IN_CASH, Transaction::PAID_IN_GCASH])],
 

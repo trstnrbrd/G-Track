@@ -66,11 +66,11 @@ One cash in or cash out at the counter.
 
 | Column | Type | Notes |
 |---|---|---|
-| `daily_session_id` | bigint, indexed | **No FK constraint** (gap) |
+| `daily_session_id` | FK daily_sessions (restrict) | Indexed with `type` as `(daily_session_id, type)` |
 | `user_id` | FK users, nullOnDelete | Who recorded it |
 | `type` | enum cash_in / cash_out | |
-| `amount` | decimal(12,2) | Never shown with a +/− sign |
-| `service_charge` | decimal(8,2) | Computed by the server from the brackets **at the time**. Stored, so rate changes don't rewrite history |
+| `amount` | decimal(12,2), CHECK > 0 | Never shown with a +/− sign |
+| `service_charge` | decimal(8,2), CHECK ≥ 0 | Computed by the server from the brackets **at the time**. Stored, so rate changes don't rewrite history |
 | `charge_paid_in` | enum cash / gcash | Which balance the fee landed in. See the four-scenario table in CLAUDE.md |
 | `reference_number` | string null, **unique** | One GCash reference = one real transfer. Also unique against `store_sales` (checked in validation) |
 | `mobile_number` | string null | |
@@ -180,9 +180,23 @@ Ranked. Phase numbers refer to [implementation.md](implementation.md).
 | 2 ✅ | No hand count at End Day | Done 2026-12-09 | `counted_cash`, `count_note` on `daily_sessions` | 2.2 |
 | 3 ✅ | `balance_adjustments` unused, no `daily_session_id` | Done 2026-12-13 | `daily_session_id` + UI | 2.3 |
 | 4 ✅ | Users can only be hard-deleted | Done 2026-12-13 | `deactivated_at` on `users` | 3.1 |
-| 5 | `transactions.daily_session_id` has no FK | Orphan rows possible | Add FK after checking for orphans | 4 |
-| 6 | No index on `transactions.created_at`; History uses `whereDate()` | Slow History/exports after a year or two | Index + range queries | 4 |
-| 7 | `capital_entries.kind/balance/purpose` are free strings; no CHECK on `amount > 0` | Bad data if validation is ever bypassed (tinker, import) | CHECK constraints (D4) | 4 |
+| 5 ✅ | `transactions.daily_session_id` has no FK | Done 2026-12-14 | FK, restrict | 4 |
+| 6 ✅ | No index on `transactions.created_at`; History uses `whereDate()` | Done 2026-12-14 | Index + `FiltersByDay` ranges | 4 |
+| 7 ✅ | `capital_entries.kind/balance/purpose` are free strings; no CHECK on `amount > 0` | Done 2026-12-14 (purpose left out on purpose) | CHECK constraints (D4) | 4 |
+
+### CHECK constraints (D4)
+
+Added by `2026_12_14_000002_add_check_constraints`, **MySQL / MariaDB only**. SQLite can't add a CHECK to an existing table, so the test suite runs without them. Validation is still the first line and gives the friendly message; a CHECK violation is a 500, meaning a bug or a bypass.
+
+| Table | Rule |
+|---|---|
+| `transactions` | `amount > 0`, `service_charge >= 0` |
+| `store_sales`, `balance_adjustments` | `amount > 0` |
+| `capital_entries` | `amount > 0`; `kind` in borrow / repay / capital; `balance` null or cash / gcash. **Not** `purpose`: it's a label, and a CHECK would need a migration every time a purpose is added |
+| `balances` | both balances `>= 0` (every write path already refuses a shortfall) |
+| `daily_sessions` | opening, closing and `counted_cash` `>= 0` (or null) |
+
+Adding a value to `capital_entries.kind` or a new balance name means a migration that drops and re-adds that constraint.
 | 8 | `balances` single-row isn't enforced by the schema | A second row would split the till | Low risk; `Balance::current()` always uses the first. Leave it, documented here | — |
 
 ---
