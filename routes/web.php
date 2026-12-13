@@ -49,6 +49,9 @@ Route::middleware(['auth', 'owner'])->group(function () {
     Route::get('/user-management', [UserManagementController::class, 'index'])->name('user-management');
     Route::post('/user-management', [UserManagementController::class, 'store'])->name('user-management.store');
     Route::post('/user-management/{user}/password', [UserManagementController::class, 'resetPassword'])->name('user-management.password');
+    Route::post('/user-management/{user}/deactivate', [UserManagementController::class, 'deactivate'])->name('user-management.deactivate');
+    Route::post('/user-management/{user}/reactivate', [UserManagementController::class, 'reactivate'])->name('user-management.reactivate');
+    Route::patch('/user-management/{user}/role', [UserManagementController::class, 'updateRole'])->name('user-management.role');
 
     // The owner's shop settings and backup (Settings page)
     Route::put('/settings/shop/rates', [ShopSettingsController::class, 'updateRates'])->name('settings.shop.rates');

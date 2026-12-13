@@ -51,7 +51,7 @@ _Last reviewed: 2026-12-09, on branch `staging`. 202 tests passing._
 | 6 ✅ | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
 | 7 ✅ | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
 | 8 ✅ | `BalanceAdjustment` table exists but nothing uses it | Done 2026-12-13 (2.3) | 2 |
-| 9 | Staff can't be **deactivated**, roles can't be changed | When someone leaves, the only option is deleting them, which breaks history | 3 ❓ |
+| 9 ✅ | Staff can't be **deactivated**, roles can't be changed | Done 2026-12-13 | 3 |
 | 10 | Nothing stops removing / demoting the **last owner** | Locks the shop out of its own owner pages | 3 |
 | 11 ✅ | `verified` middleware is on routes but email verification is off | Dead code that looks like protection | 1 |
 | 12 | Missing indexes / foreign key on `transactions` | Fine today, slow in a year | 4 |
@@ -185,23 +185,23 @@ Corrections that aren't a transaction: a found ₱100, money missing, a fee GCas
 
 ---
 
-## Phase 3: Accounts and roles
+## Phase 3: Accounts and roles ✅ (done 2026-12-13)
 
-### 3.1 Deactivate instead of delete ❓ D3
+### 3.1 Deactivate instead of delete ✅ (D3: deactivate)
 
-- [ ] Migration: `deactivated_at` (nullable dateTime) on `users`.
-- [ ] Login refuses a deactivated user with a clear message. Their open sessions are deleted at the moment of deactivation (same as password reset does).
-- [ ] User Management: Deactivate / Reactivate buttons; deactivated users shown greyed, filterable.
-- [ ] History still shows their name on old transactions. That's the point of not deleting.
+- [x] Migration: `deactivated_at` (nullable dateTime) on `users`.
+- [x] Login refuses a deactivated user with a clear message (only after the right password, so a guesser learns nothing). Deactivating deletes their sessions and rotates `remember_token`; `EnsureUserIsActive` (web middleware) signs out anyone still holding a session on their next request.
+- [x] User Management: Deactivate / Reactivate (confirmed first); deactivated users shown greyed with a badge, Status filter. Global search labels them too.
+- [x] History still shows their name on old transactions. That's the point of not deleting.
 
-### 3.2 Change role
+### 3.2 Change role ✅
 
-- [ ] Owner can promote staff → owner and demote owner → staff.
+- [x] Owner can promote staff → owner and demote owner → staff ("Make owner" / "Make staff", confirmed first).
 
-### 3.3 Never zero owners
+### 3.3 Never zero owners ✅
 
-- [ ] Deactivating or demoting is refused if it would leave **no active owner**. Enforce in the controller, test it.
-- [ ] An owner can't deactivate or demote themselves (same pattern as `resetPassword` already refuses self).
+- [x] Deactivating or demoting is refused if it would leave **no active owner**. The count and the write happen in one transaction with the owner rows locked, so two owners removing each other at once can't both succeed. `AccountAccessTest`.
+- [x] An owner can't deactivate or demote themselves.
 
 ---
 
@@ -265,8 +265,8 @@ Fill in the answer and the date. Until a decision has an answer, its phase stays
 |---|---|---|---|
 | D1 | **Voiding.** Who can void: owner only, or staff for the current day only? After End Day, can a past day's transaction still be voided? Can the voided reference number be used again? | 2.1 | Owner (mama) only; open day only; reference reusable (2026-12-09) |
 | D2 | **End Day count.** Does staff count the drawer at closing every day? Count GCash too (read from the app)? Is a variance just shown, or must staff type a note when it's not zero? | 2.2 | Counted every day; cash only; note optional (2026-12-09) |
-| D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | |
+| D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | Deactivate (2026-12-13) |
 | D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | |
 | D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | |
-| D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | |
+| D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | ₱10, config already right (2026-12-13) |
 | D7 | **Session length / keep-alive** (1.3). A or B? | 1.3 | A: keep-alive ping (2026-12-09) |

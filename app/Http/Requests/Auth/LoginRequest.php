@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,7 +43,27 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // The callback only runs once the password is right, so "deactivated"
+        // is never revealed to someone guessing.
+        $deactivated = false;
+
+        $ok = Auth::attemptWhen(
+            $this->only('email', 'password'),
+            function (User $user) use (&$deactivated) {
+                $deactivated = $user->isDeactivated();
+
+                return ! $deactivated;
+            },
+            $this->boolean('remember'),
+        );
+
+        if ($deactivated) {
+            throw ValidationException::withMessages([
+                'email' => 'This account has been deactivated. Ask the shop owner if you need it back.',
+            ]);
+        }
+
+        if (! $ok) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

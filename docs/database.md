@@ -20,7 +20,7 @@ users ─┬─< transactions >── daily_sessions (no FK yet, see gaps)
 balances        single row: the live till
 ```
 
-`─<` = one-to-many. Every `user_id` is `nullOnDelete`: deleting a user keeps their rows but forgets who recorded them. That's why Phase 3 replaces deleting with deactivating.
+`─<` = one-to-many. Every `user_id` is `nullOnDelete`: deleting a user keeps their rows but forgets who recorded them. That's why the app never deletes users: leaving staff are deactivated (`deactivated_at`, Phase 3).
 
 ---
 
@@ -145,6 +145,7 @@ The owner's overrides of `config/gtrack.php`. Key/value, `value` is JSON.
 | `role` | enum `super_admin` (owner) / `admin` (staff). Constants `User::ROLE_OWNER` / `ROLE_STAFF` |
 | `password` | bcrypt, via the `hashed` cast |
 | `email_verified_at` | Unused: verification is off (implementation.md 1.7) |
+| `deactivated_at` | dateTime null. Set = can't log in, signed out on next request. Never delete a user; deactivate (D3). `User::active()` scope |
 
 ---
 
@@ -178,7 +179,7 @@ Ranked. Phase numbers refer to [implementation.md](implementation.md).
 | 1 ✅ | No way to void a wrong transaction | Done 2026-12-09 | void columns on `transactions` | 2.1 |
 | 2 ✅ | No hand count at End Day | Done 2026-12-09 | `counted_cash`, `count_note` on `daily_sessions` | 2.2 |
 | 3 ✅ | `balance_adjustments` unused, no `daily_session_id` | Done 2026-12-13 | `daily_session_id` + UI | 2.3 |
-| 4 | Users can only be hard-deleted | History loses names | `deactivated_at` on `users` | 3.1 |
+| 4 ✅ | Users can only be hard-deleted | Done 2026-12-13 | `deactivated_at` on `users` | 3.1 |
 | 5 | `transactions.daily_session_id` has no FK | Orphan rows possible | Add FK after checking for orphans | 4 |
 | 6 | No index on `transactions.created_at`; History uses `whereDate()` | Slow History/exports after a year or two | Index + range queries | 4 |
 | 7 | `capital_entries.kind/balance/purpose` are free strings; no CHECK on `amount > 0` | Bad data if validation is ever bypassed (tinker, import) | CHECK constraints (D4) | 4 |
