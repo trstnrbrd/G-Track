@@ -12,11 +12,11 @@
 
         {{-- Filters --}}
         <form method="GET" action="{{ route('history') }}" x-data="{ range: '{{ $filters['range'] }}' }"
-              class="bg-surface rounded-2xl shadow-sm p-6 mb-6">
+              class="bg-surface rounded-xl border border-gray-200 p-6 mb-6">
             <div class="grid grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-2">Date Range</label>
-                    <select name="range" x-model="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="range" x-model="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         @foreach ($rangeOptions as $value => $label)
                             <option value="{{ $value }}" @selected($filters['range'] === $value)>{{ $label }}</option>
                         @endforeach
@@ -24,7 +24,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-2">Transaction Type</label>
-                    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         @foreach ($typeOptions as $value => $label)
                             <option value="{{ $value }}" @selected($filters['type'] === $value)>{{ $label }}</option>
                         @endforeach
@@ -34,14 +34,14 @@
                     <label class="block text-xs font-medium text-gray-600 mb-2">Search</label>
                     <div class="relative">
                         <input type="text" name="search" value="{{ $filters['search'] }}" placeholder="Mobile number or reference..."
-                            class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                         </svg>
                     </div>
                 </div>
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
+                    <button type="submit" class="flex-1 px-4 py-2 bg-gcash-600 hover:bg-gcash-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
                         Apply Filters
                     </button>
                     <a href="{{ route('history') }}" class="px-4 py-2 text-sm font-medium text-gray-600 bg-surface border border-gray-300 rounded-lg hover:bg-gray-50 transition">
@@ -55,12 +55,12 @@
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-2">From</label>
                     <input type="date" name="from" value="{{ $filters['from'] }}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-2">To</label>
                     <input type="date" name="to" value="{{ $filters['to'] }}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                 </div>
             </div>
 
@@ -74,7 +74,7 @@
         </div>
 
         {{-- Transactions Table --}}
-        <div class="bg-surface rounded-2xl shadow-sm overflow-hidden">
+        <div class="bg-surface rounded-xl border border-gray-200 overflow-hidden">
             <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-gray-800 text-lg font-bold">Transaction History</h2>
@@ -104,7 +104,7 @@
                     <table class="w-full">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Date &amp; Time</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Time</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Type</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Customer</th>
                                 <th class="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Amount</th>
@@ -123,11 +123,10 @@
                                 @endif
                                 <tr class="hover:bg-gray-50 transition">
                                     <td class="px-4 py-4 whitespace-nowrap">
-                                        <p class="text-sm text-gray-900">{{ $txn->created_at->format('M j, Y') }}</p>
-                                        <p class="text-xs text-gray-400">{{ $txn->created_at->format('g:i A') }}</p>
+                                        <p class="text-sm tabular-nums text-gray-900">{{ $txn->created_at->format('g:i A') }}</p>
                                     </td>
                                     <td class="px-4 py-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $txn->isCashIn() ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700' }}">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $txn->isCashIn() ? 'bg-cash-100 text-cash-700' : 'bg-gcash-100 text-gcash-700' }}">
                                             {{ $txn->isCashIn() ? 'Cash In' : 'Cash Out' }}
                                         </span>
                                     </td>
@@ -161,11 +160,11 @@
      <div class="lg:hidden max-w-md mx-auto min-h-screen bg-canvas px-3 py-3 pb-safe-nav">
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('history') }}" class="bg-surface rounded-2xl shadow-sm p-3 mb-2 space-y-2">
+        <form method="GET" action="{{ route('history') }}" class="bg-surface rounded-xl border border-gray-200 p-3 mb-2 space-y-2">
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Date Range</label>
-                    <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         @foreach ($rangeOptions as $value => $label)
                             @continue($value === 'custom')
                             <option value="{{ $value }}" @selected($filters['range'] === $value)>{{ $label }}</option>
@@ -174,7 +173,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1.5">Type</label>
-                    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         @foreach ($typeOptions as $value => $label)
                             <option value="{{ $value }}" @selected($filters['type'] === $value)>{{ $label }}</option>
                         @endforeach
@@ -182,8 +181,8 @@
                 </div>
             </div>
             <input type="text" name="search" value="{{ $filters['search'] }}" placeholder="Mobile number or reference..."
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-            <button type="submit" class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
+            <button type="submit" class="w-full px-4 py-2.5 bg-gcash-600 hover:bg-gcash-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
                 Apply Filters
             </button>
         </form>
@@ -204,14 +203,16 @@
             @endif
             {{-- Compact: the edit pencil lives in the card (bottom right) rather than
                  in its own footer row, and the fee and time share a line. --}}
-            <div class="bg-surface rounded-xl shadow-sm px-3 py-2 mb-1.5">
+            <div class="bg-surface rounded-xl border border-gray-200 px-3 py-2 mb-1.5">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold leading-tight {{ $txn->isCashIn() ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700' }}">
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold leading-tight {{ $txn->isCashIn() ? 'bg-cash-100 text-cash-700' : 'bg-gcash-100 text-gcash-700' }}">
                             {{ $txn->isCashIn() ? 'Cash In' : 'Cash Out' }}
                         </span>
-                        <p class="text-sm text-gray-700 mt-1 truncate font-mono leading-tight">{{ $txn->mobile_number ?: '—' }}</p>
-                        <p class="text-xs text-gray-500 font-mono truncate leading-tight">Ref {{ $txn->displayReference() ?: 'N/A' }}</p>
+                        @if ($txn->mobile_number)
+                            <p class="text-sm text-gray-700 mt-1 truncate font-mono leading-tight">{{ $txn->mobile_number }}</p>
+                        @endif
+                        <p class="text-xs text-gray-500 font-mono truncate leading-tight {{ $txn->mobile_number ? '' : 'mt-1' }}">{{ $txn->displayReference() ? 'Ref '.$txn->displayReference() : 'No reference yet' }}</p>
                     </div>
                     <div class="flex shrink-0 flex-col items-end text-right">
                         <p @class(['text-base font-bold tabular-nums leading-tight', 'text-gray-900' => ! $txn->isVoided(), 'text-gray-400 line-through' => $txn->isVoided()])>₱{{ number_format($txn->amount, 2) }}</p>
@@ -224,7 +225,7 @@
                 </div>
             </div>
         @empty
-            <div class="bg-surface rounded-2xl shadow-sm p-6 text-center text-gray-400">
+            <div class="bg-surface rounded-xl border border-gray-200 p-6 text-center text-gray-400">
                 <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>

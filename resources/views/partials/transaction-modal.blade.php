@@ -26,7 +26,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+         class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-gray-900" x-text="mode === 'cash_in' ? 'Cash In' : 'Cash Out'"></h3>
@@ -58,11 +58,11 @@
                         class="w-full px-3 py-2 pr-9 border rounded-lg focus:ring-2 transition font-mono"
                         :class="mobileError
                             ? 'border-red-400 focus:ring-red-400 focus:border-red-400'
-                            : (mobileValid ? 'border-green-400 focus:ring-green-400 focus:border-green-400'
+                            : (mobileValid ? 'border-gcash-400 focus:ring-gcash-400 focus:border-gcash-400'
                                            : 'border-gray-300 focus:ring-gcash-500 focus:border-gcash-500')">
 
                     {{-- Live status: a tick once the number is usable, a warning while it isn't. --}}
-                    <span x-show="mobileValid" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">
+                    <span x-show="mobileValid" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-gcash-500">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
                         </svg>
@@ -177,12 +177,12 @@
                 <div class="space-y-1.5 text-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-gray-600" x-text="cashLabel"></span>
-                        <span class="font-bold tabular-nums" :class="deltas.cash >= 0 ? 'text-green-600' : 'text-red-600'"
+                        <span class="font-bold tabular-nums text-cash-700"
                               x-text="signed(deltas.cash)"></span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-gray-600" x-text="gcashLabel"></span>
-                        <span class="font-bold tabular-nums" :class="deltas.gcash >= 0 ? 'text-green-600' : 'text-red-600'"
+                        <span class="font-bold tabular-nums text-gcash-700"
                               x-text="signed(deltas.gcash)"></span>
                     </div>
                     <div class="flex items-center justify-between pt-1.5 border-t border-gray-200">

@@ -61,7 +61,7 @@
             @endif
         </p>
 
-        <div class="bg-surface rounded-2xl border border-gray-200 overflow-hidden">
+        <div class="bg-surface rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100">
                 <h2 class="text-gray-800 text-base font-bold">Ledger</h2>
             </div>
@@ -182,7 +182,7 @@
                 </div>
             </div>
         @empty
-            <div class="bg-surface rounded-2xl border border-gray-200 p-6 text-center">
+            <div class="bg-surface rounded-xl border border-gray-200 p-6 text-center">
                 <p class="text-sm font-medium text-gray-900">Nothing recorded yet</p>
                 <p class="mt-1 text-xs text-gray-500">Start with "Add capital": enter the current capital and choose "Nothing moves".</p>
             </div>

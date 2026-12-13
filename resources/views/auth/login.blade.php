@@ -76,13 +76,13 @@
 
         {{-- Remember me + Forgot password --}}
         <div class="flex items-center justify-between mb-6">
-            <label for="remember_me" class="inline-flex items-center gap-2 cursor-pointer">
+            <label for="remember_me" class="inline-flex min-h-11 items-center gap-2 cursor-pointer">
                 <input id="remember_me" type="checkbox" name="remember"
                        class="rounded border-gray-300 text-gcash-600 focus:ring-gcash-600" />
                 <span class="text-sm text-gray-600">Remember me</span>
             </label>
             @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="text-sm font-medium text-gcash-600 hover:text-gcash-700 transition">
+                <a href="{{ route('password.request') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-gcash-600 hover:text-gcash-700 transition">
                     Forgot password?
                 </a>
             @endif

@@ -37,7 +37,7 @@
                 </button>
             </div>
 
-            <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-2xl border border-gray-200 p-6 mb-6">
+            <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-xl border border-gray-200 p-6 mb-6">
                 <div class="grid grid-cols-5 gap-4 items-end">
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-600 mb-2">Search</label>
@@ -67,7 +67,7 @@
                 </div>
             </form>
 
-            <div class="bg-surface rounded-2xl border border-gray-200 overflow-hidden">
+            <div class="bg-surface rounded-xl border border-gray-200 overflow-hidden">
                 @if ($users->isEmpty())
                     <div class="p-12 text-center">
                         <p class="text-sm font-medium text-gray-900">No users found</p>
@@ -125,7 +125,7 @@
                 Add user
             </button>
 
-            <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-2xl border border-gray-200 p-3 mb-2 space-y-2">
+            <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-xl border border-gray-200 p-3 mb-2 space-y-2">
                 <input type="text" name="search" value="{{ $filters['search'] }}" placeholder="Name or email..."
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                 <div class="grid grid-cols-2 gap-2">
@@ -144,7 +144,7 @@
             </form>
 
             @forelse ($users as $user)
-                <div class="rounded-2xl border border-gray-200 p-3 mb-2 {{ $user->isDeactivated() ? 'bg-gray-50' : 'bg-surface' }}">
+                <div class="rounded-xl border border-gray-200 p-3 mb-2 {{ $user->isDeactivated() ? 'bg-gray-50' : 'bg-surface' }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-sm font-semibold truncate {{ $user->isDeactivated() ? 'text-gray-500' : 'text-gray-900' }}">
@@ -167,7 +167,7 @@
                     @endunless
                 </div>
             @empty
-                <div class="bg-surface rounded-2xl border border-gray-200 p-6 text-center">
+                <div class="bg-surface rounded-xl border border-gray-200 p-6 text-center">
                     <p class="text-sm font-medium text-gray-900">No users found</p>
                     <p class="mt-1 text-xs text-gray-500">Try a different search, role or status.</p>
                 </div>
@@ -190,7 +190,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+                 class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-xl font-bold text-gray-900">Add user</h3>
@@ -276,7 +276,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md p-6">
+                 class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md p-6">
 
                 <div class="flex items-center justify-between mb-1">
                     <h3 class="text-xl font-bold text-gray-900">Reset password</h3>

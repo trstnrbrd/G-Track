@@ -28,7 +28,7 @@
         </form>
 
         @if ($results && $total === 0)
-            <div class="rounded-2xl border border-gray-200 bg-surface px-6 py-10 text-center">
+            <div class="rounded-xl border border-gray-200 bg-surface px-6 py-10 text-center">
                 <p class="text-sm font-medium text-gray-900">No matches for “{{ $q }}”</p>
                 <p class="mt-1 text-sm text-gray-500">Check the digits, or try part of the reference or number.</p>
             </div>
@@ -45,7 +45,7 @@
                     @endif
                 </div>
 
-                <div class="overflow-hidden rounded-2xl border border-gray-200 bg-surface">
+                <div class="overflow-hidden rounded-xl border border-gray-200 bg-surface">
                     @foreach ($results['transactions'] as $txn)
                         <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 last:border-0">
                             <div class="min-w-0">
@@ -76,7 +76,7 @@
         @if ($results && $results['storeSales']->isNotEmpty())
             <section class="mb-6">
                 <h2 class="mb-2 text-sm font-semibold text-gray-900">Store sales <span class="font-normal text-gray-600">· {{ $results['storeSales']->count() }}</span></h2>
-                <div class="overflow-hidden rounded-2xl border border-gray-200 bg-surface">
+                <div class="overflow-hidden rounded-xl border border-gray-200 bg-surface">
                     @foreach ($results['storeSales'] as $sale)
                         <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 last:border-0">
                             <div class="min-w-0">
@@ -101,7 +101,7 @@
         @if ($results && $results['users']->isNotEmpty())
             <section class="mb-6">
                 <h2 class="mb-2 text-sm font-semibold text-gray-900">Accounts <span class="font-normal text-gray-600">· {{ $results['users']->count() }}</span></h2>
-                <div class="overflow-hidden rounded-2xl border border-gray-200 bg-surface">
+                <div class="overflow-hidden rounded-xl border border-gray-200 bg-surface">
                     @foreach ($results['users'] as $user)
                         <a href="{{ route('user-management', ['search' => $user->email]) }}"
                            class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 last:border-0 hover:bg-gray-50">

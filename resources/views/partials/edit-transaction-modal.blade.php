@@ -49,7 +49,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+         class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-gray-900">Edit details</h3>
@@ -64,7 +64,7 @@
         <div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 mb-4">
             <div class="flex items-center justify-between">
                 <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
-                      :class="type === 'cash_in' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'"
+                      :class="type === 'cash_in' ? 'bg-cash-100 text-cash-700' : 'bg-gcash-100 text-gcash-700'"
                       x-text="type === 'cash_in' ? 'Cash In' : 'Cash Out'"></span>
                 <span class="text-sm font-bold text-gray-900 tabular-nums" x-text="amount"></span>
             </div>
@@ -89,10 +89,10 @@
                         class="w-full px-3 py-2 pr-9 border rounded-lg focus:ring-2 transition font-mono"
                         :class="mobileBad
                             ? 'border-red-400 focus:ring-red-400 focus:border-red-400'
-                            : (mobileValid ? 'border-green-400 focus:ring-green-400 focus:border-green-400'
+                            : (mobileValid ? 'border-gcash-400 focus:ring-gcash-400 focus:border-gcash-400'
                                            : 'border-gray-300 focus:ring-gcash-500 focus:border-gcash-500')">
 
-                    <span x-show="mobileValid && ! mobileBad" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">
+                    <span x-show="mobileValid && ! mobileBad" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-gcash-500">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
                         </svg>

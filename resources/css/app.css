@@ -12,6 +12,19 @@
     h3 {
         letter-spacing: -0.02em;
     }
+
+    /* Tap targets on phones and tablets (below lg): every button and field is
+       at least 44px tall, the size a thumb can hit while the other hand holds
+       the customer's cash. In the base layer, so a utility (min-h-0) can still
+       opt out. scripts/design-check.mjs checks it. */
+    @media (max-width: 1023.98px) {
+        button,
+        select,
+        textarea,
+        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]) {
+            min-height: 44px;
+        }
+    }
 }
 
 /* Solid, professional brand wordmark */

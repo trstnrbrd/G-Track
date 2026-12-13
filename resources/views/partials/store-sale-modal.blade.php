@@ -26,7 +26,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+         class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
         <div class="flex items-center justify-between mb-1">
             <h3 class="text-xl font-bold text-gray-900">Item paid via GCash</h3>
@@ -86,11 +86,11 @@
                 <div class="space-y-1.5 text-sm">
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-gray-600">GCash you receive</span>
-                        <span class="font-bold tabular-nums whitespace-nowrap text-green-600" x-text="'+' + peso(amount)"></span>
+                        <span class="font-bold tabular-nums whitespace-nowrap text-gcash-700" x-text="'+' + peso(amount)"></span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-gray-600">Cash to the store</span>
-                        <span class="font-bold tabular-nums whitespace-nowrap text-red-600" x-text="'−' + peso(amount)"></span>
+                        <span class="font-bold tabular-nums whitespace-nowrap text-cash-700" x-text="'−' + peso(amount)"></span>
                     </div>
                     <p class="pt-1.5 border-t border-gray-200 text-xs text-gray-500">No service charge — this is a store sale, not a GCash service.</p>
                 </div>

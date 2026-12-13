@@ -21,7 +21,7 @@
         x-model="{{ $model }}"
         placeholder="{{ $placeholder }}"
         autocomplete="{{ $autocomplete }}"
-        {{ $attributes->merge(['class' => 'w-full px-4 py-3 pr-12 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition']) }}
+        {{ $attributes->merge(['class' => 'w-full px-4 py-3 pr-12 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:border-transparent transition']) }}
         :class="{{ $invalid }} ? 'border-red-400 ring-1 ring-red-200' : 'border-gray-200'"
     />
     <button

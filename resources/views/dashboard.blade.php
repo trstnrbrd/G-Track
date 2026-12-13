@@ -98,7 +98,7 @@
             <div class="col-span-2 rounded-xl border border-gray-200 bg-surface">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
                     <h2 class="text-[15px] font-semibold text-gray-900">Recent transactions</h2>
-                    <a href="{{ route('history') }}" class="text-sm font-medium text-gcash-600 hover:text-gcash-700">View all</a>
+                    <a href="{{ route('history') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-gcash-600 hover:text-gcash-700">View all</a>
                 </div>
                 @include('partials.recent-transactions', ['recent' => $recent, 'sessionActive' => $sessionActive])
             </div>
@@ -195,7 +195,7 @@
         <div class="mt-4 rounded-xl border border-gray-200 bg-surface">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
                 <h2 class="text-[15px] font-semibold text-gray-900">Recent</h2>
-                <a href="{{ route('history') }}" class="text-sm font-medium text-gcash-600">View all</a>
+                <a href="{{ route('history') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-gcash-600">View all</a>
             </div>
             @include('partials.recent-transactions', ['recent' => $recent, 'sessionActive' => $sessionActive])
         </div>

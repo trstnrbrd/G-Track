@@ -21,10 +21,8 @@
             <div class="min-w-0">
                 <p class="text-sm font-medium text-gray-900">{{ $txn->isCashIn() ? 'Cash in' : 'Cash out' }}</p>
                 <p class="text-xs text-gray-500 truncate">
-                    <span class="font-mono">{{ $txn->mobile_number ?: '—' }}</span>
-                    @if ($txn->displayReference())
-                        <span class="text-gray-300">·</span> <span class="font-mono">{{ $txn->displayReference() }}</span>
-                    @endif
+                    @php($details = array_filter([$txn->mobile_number, $txn->displayReference() ? 'Ref '.$txn->displayReference() : null]))
+                    <span class="font-mono">{{ $details ? implode(' · ', $details) : 'No number or reference yet' }}</span>
                 </p>
             </div>
         </div>
