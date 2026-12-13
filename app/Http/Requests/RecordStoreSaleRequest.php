@@ -15,7 +15,7 @@ class RecordStoreSaleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:1000000'],
 
             // Optional: the customer's GCash receipt, if they show one. Unique
             // across both tables — a reference already logged as a cash out is

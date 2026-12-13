@@ -299,6 +299,8 @@
 
                 if (Number.isNaN(value)) return 'Enter a valid number.';
                 if (value < 0) return 'Amount cannot be negative.';
+                // Mirrors 'decimal:0,2' on the server.
+                if (! /^\d+(\.\d{1,2})?$/.test(String(this.amount).trim())) return 'Use at most 2 decimal places (centavos).';
                 if (value === 0) return 'Amount must be more than ₱0.';
                 if (value > 10000000) return 'Amount cannot exceed ₱10,000,000.';
 

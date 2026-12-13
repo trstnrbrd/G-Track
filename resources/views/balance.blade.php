@@ -2,18 +2,8 @@
 
     @php
         $rangeOptions = ['week' => 'Last 7 Days', 'month' => 'This Month', 'last30' => 'Last 30 Days', 'all' => 'All Time'];
-
-        // Net change = what the day actually added to the till across both
-        // balances. For a well-recorded day this equals the service charges
-        // earned; a gap means something was mis-entered.
-        $netChange = function ($session) {
-            if ($session->closing_cash_balance === null) {
-                return null;
-            }
-
-            return ((float) $session->closing_cash_balance + (float) $session->closing_gcash_balance)
-                 - ((float) $session->opening_cash_balance + (float) $session->opening_gcash_balance);
-        };
+        $canAdjust = auth()->user()->isSuperAdmin();
+        $adjustBlocked = $activeSession ? null : 'To adjust a balance, start the day on the Dashboard first.';
     @endphp
 
     {{-- ============================================================ --}}
@@ -47,14 +37,26 @@
                     <h2 class="text-gray-800 text-lg font-bold">Daily Balance Summary</h2>
                     <p class="text-sm text-gray-500 mt-1">Opening and closing balances per day</p>
                 </div>
-                <a href="{{ route('export.sessions', request()->query()) }}"
-                   class="px-4 py-2 text-sm font-medium text-gray-700 bg-surface border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                    <svg class="w-4 h-4 inline-block mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-                    </svg>
-                    Export PDF
-                </a>
+                <div class="flex items-center gap-2">
+                    @if ($canAdjust)
+                        <button type="button" onclick="gtrackAdjustBalance()" @disabled($adjustBlocked)
+                                title="{{ $adjustBlocked ?? 'Correct the cash or GCash balance' }}"
+                                class="px-4 py-2 text-sm font-medium text-gray-700 bg-surface border border-gray-300 rounded-lg hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            Adjust balance
+                        </button>
+                    @endif
+                    <a href="{{ route('export.sessions', request()->query()) }}"
+                       class="px-4 py-2 text-sm font-medium text-gray-700 bg-surface border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        <svg class="w-4 h-4 inline-block mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                        </svg>
+                        Export PDF
+                    </a>
+                </div>
             </div>
+            @if ($canAdjust && $adjustBlocked)
+                <p class="px-6 py-2 text-xs text-gray-500 border-b border-gray-100 text-right">{{ $adjustBlocked }}</p>
+            @endif
 
             @if ($sessions->isEmpty())
                 <div class="p-12 text-center text-gray-400">
@@ -126,6 +128,16 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right tabular-nums">{{ $stats->txn_count ?? 0 }}</td>
                                 </tr>
+                                @if ($session->adjustments->isNotEmpty())
+                                    <tr>
+                                        <td colspan="8" class="px-6 pb-4 pt-0">
+                                            <div class="rounded-lg border border-gray-200 px-3 py-2">
+                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">Adjustments</p>
+                                                <x-balance-adjustments :session="$session" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>
@@ -158,13 +170,21 @@
             </button>
         </form>
 
-        <h2 class="text-gray-800 text-base font-bold mb-2">Daily Balance Summary</h2>
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-gray-800 text-base font-bold">Daily Balance Summary</h2>
+            @if ($canAdjust)
+                <button type="button" onclick="gtrackAdjustBalance()" @disabled($adjustBlocked)
+                        class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-surface border border-gray-300 rounded-lg active:scale-95 transition disabled:opacity-50">
+                    Adjust balance
+                </button>
+            @endif
+        </div>
+        @if ($canAdjust && $adjustBlocked)
+            <p class="text-xs text-gray-600 mb-2 text-right">{{ $adjustBlocked }}</p>
+        @endif
 
         @forelse ($sessions as $session)
-            @php
-                $stats = $totals->get($session->id);
-                $net = $netChange($session);
-            @endphp
+            @php $stats = $totals->get($session->id); @endphp
             <div class="bg-surface rounded-2xl shadow-sm p-3 mb-2">
                 <div class="flex items-center justify-between mb-3">
                     <div>
@@ -204,6 +224,13 @@
                     <span class="text-gray-500">{{ $stats->txn_count ?? 0 }} {{ Str::plural('transaction', $stats->txn_count ?? 0) }}</span>
                     <span class="font-bold text-amber-600">Earned ₱{{ number_format($stats->earnings ?? 0, 2) }}</span>
                 </div>
+
+                @if ($session->adjustments->isNotEmpty())
+                    <div class="mt-3 pt-3 border-t border-gray-100">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">Adjustments</p>
+                        <x-balance-adjustments :session="$session" />
+                    </div>
+                @endif
             </div>
         @empty
             <div class="bg-surface rounded-2xl shadow-sm p-6 text-center text-gray-400">
@@ -219,5 +246,9 @@
             <div class="mt-4">{{ $sessions->links() }}</div>
         @endif
     </div>
+
+    @if ($canAdjust)
+        @include('partials.adjust-balance-modal')
+    @endif
 
 </x-app-layout>

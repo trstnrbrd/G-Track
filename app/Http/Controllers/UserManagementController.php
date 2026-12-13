@@ -27,16 +27,22 @@ class UserManagementController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:50'],
             'role' => ['nullable', Rule::in(['all', User::ROLE_OWNER, User::ROLE_STAFF])],
+            'status' => ['nullable', Rule::in(['all', 'active', 'deactivated'])],
         ]);
 
         $search = $filters['search'] ?? null;
         $role = $filters['role'] ?? 'all';
+        $status = $filters['status'] ?? 'all';
 
         $users = User::query()
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")))
             ->when($role !== 'all', fn ($q) => $q->where('role', $role))
+            ->when($status === 'active', fn ($q) => $q->active())
+            ->when($status === 'deactivated', fn ($q) => $q->whereNotNull('deactivated_at'))
+            // Active accounts first, then owners first, then by name.
+            ->orderByRaw('deactivated_at is null desc')
             ->orderByRaw('role = ? desc', [User::ROLE_OWNER])
             ->orderBy('name')
             ->paginate(20)
@@ -44,7 +50,7 @@ class UserManagementController extends Controller
 
         return view('user-management', [
             'users' => $users,
-            'filters' => ['search' => $search, 'role' => $role],
+            'filters' => ['search' => $search, 'role' => $role, 'status' => $status],
             'total' => User::count(),
         ]);
     }
@@ -125,6 +131,127 @@ class UserManagementController extends Controller
             'icon' => 'success',
             'title' => 'Password reset',
             'text' => "{$user->name} was signed out everywhere. Give them the new password.",
+        ]);
+    }
+
+    /**
+     * A leaving staff member is deactivated, never deleted (D3): their name
+     * stays on everything they recorded, and they're signed out everywhere.
+     */
+    public function deactivate(Request $request, User $user): RedirectResponse
+    {
+        if ($user->isDeactivated()) {
+            return back();
+        }
+
+        $refusal = $this->changeOwnerSafely($request, $user, 'deactivate', function () use ($user) {
+            $user->forceFill([
+                'deactivated_at' => now(),
+                'remember_token' => Str::random(60), // a "remember me" cookie stops working too
+            ])->save();
+
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        });
+
+        return $refusal ?? back()->with('swal', [
+            'icon' => 'success',
+            'title' => 'Account deactivated',
+            'text' => "{$user->name} can no longer log in and was signed out everywhere. Their name stays on everything they recorded.",
+        ]);
+    }
+
+    public function reactivate(User $user): RedirectResponse
+    {
+        if (! $user->isDeactivated()) {
+            return back();
+        }
+
+        $user->forceFill(['deactivated_at' => null])->save();
+
+        return back()->with('swal', [
+            'icon' => 'success',
+            'title' => 'Account reactivated',
+            'text' => "{$user->name} can log in again with their old password. Reset it if they've forgotten.",
+        ]);
+    }
+
+    public function updateRole(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'role' => ['required', Rule::in([User::ROLE_OWNER, User::ROLE_STAFF])],
+        ]);
+
+        if ($data['role'] === $user->role) {
+            return back();
+        }
+
+        $save = fn () => $user->forceFill(['role' => $data['role']])->save();
+
+        if ($data['role'] === User::ROLE_STAFF) {
+            $refusal = $this->changeOwnerSafely($request, $user, 'demote', $save);
+        } else {
+            $save(); // promoting never removes an owner
+            $refusal = null;
+        }
+
+        return $refusal ?? back()->with('swal', [
+            'icon' => 'success',
+            'title' => 'Role changed',
+            'text' => $data['role'] === User::ROLE_OWNER
+                ? "{$user->name} is now an owner: they can see Capital, User Management and the shop settings."
+                : "{$user->name} is now staff: counter pages only.",
+        ]);
+    }
+
+    /**
+     * Run a change that takes away someone's owner access (deactivate,
+     * demote), refusing it if it would leave the shop with no active owner —
+     * nobody could manage accounts again.
+     *
+     * An owner can't do it to themselves: another owner has to. The count is
+     * checked and the change written inside one transaction, with the owner
+     * rows locked, so two owners removing each other at the same moment can't
+     * both succeed.
+     *
+     * @return RedirectResponse|null the refusal, or null when the change was made
+     */
+    private function changeOwnerSafely(Request $request, User $user, string $action, callable $change): ?RedirectResponse
+    {
+        if ($user->is($request->user())) {
+            return back()->with('swal', [
+                'icon' => 'info',
+                'title' => "You can't {$action} yourself",
+                'text' => 'Another owner has to do it, so the shop always keeps someone who can manage accounts.',
+            ]);
+        }
+
+        $refused = DB::transaction(function () use ($user, $change) {
+            if ($user->isSuperAdmin() && ! $user->isDeactivated()) {
+                $otherActiveOwners = User::query()
+                    ->active()
+                    ->where('role', User::ROLE_OWNER)
+                    ->whereKeyNot($user->id)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($otherActiveOwners === 0) {
+                    return true;
+                }
+            }
+
+            $change();
+
+            return false;
+        });
+
+        if (! $refused) {
+            return null;
+        }
+
+        return back()->with('swal', [
+            'icon' => 'error',
+            'title' => 'At least one owner is needed',
+            'text' => "{$user->name} is the only active owner. Make someone else an owner first.",
         ]);
     }
 }

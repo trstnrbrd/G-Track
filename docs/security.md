@@ -70,7 +70,7 @@ Not in scope: nation-state attackers, GCash's own systems.
 | S2 | **`APP_DEBUG=true`**. Any error shows a stack trace with file paths and config values | `APP_DEBUG=false`, `APP_ENV=production` on the shop PC | 5.1 |
 | S3 | **Plain HTTP on the Wi-Fi.** Passwords and session cookies cross the network readable | HTTPS (below) + `SESSION_SECURE_COOKIE=true` | 5.1 |
 | S4 | **MySQL `root` has no password** (XAMPP default) and may listen on the network | Set a root password; dedicated `gtrack` user; bind to `127.0.0.1` | 5.1 |
-| S5 | **Nothing stops removing the last owner** (today only via S1; after Phase 3, via deactivate/demote) | Guard in the controller + test | 3.3 |
+| S5 ✅ | **Nothing stops removing the last owner** (via deactivate/demote). **Fixed 2026-12-13**: self-removal refused, last-owner count checked under a lock | Guard in the controller + `AccountAccessTest` | 3.3 |
 
 ### Should fix
 
@@ -136,7 +136,7 @@ A password that's ever been typed into a chat, a screenshot or a shared terminal
 
 ## When something goes wrong
 
-- **A phone is lost / a staff member leaves:** User Management → reset their password (signs them out everywhere). After Phase 3: deactivate.
+- **A phone is lost / a staff member leaves:** User Management → reset their password (signs them out everywhere). If they've left for good: deactivate (signs them out on their next request, keeps their name on their records).
 - **Owner password leaked:** change it in Settings, then "Sign out other devices".
 - **Suspect a fake transaction:** History shows who recorded it and when. Check the GCash app for the reference number. Void it once Phase 2 exists, never edit the database by hand.
 - **Backup file leaked:** treat every password in it as known. Reset all accounts' passwords.

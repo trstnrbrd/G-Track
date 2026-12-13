@@ -89,7 +89,7 @@ class SettingsController extends Controller
 
         $user->forceFill([
             'name' => trim($data['name']),
-            'email' => $data['email'],
+            'email' => Str::lower(trim($data['email'])),
         ])->save();
 
         return back()->with('status', 'profile-updated');

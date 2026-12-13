@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BalanceAdjustmentController;
 use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\CapitalController;
 use App\Http\Controllers\DailySessionController;
@@ -42,9 +43,15 @@ Route::get('/store', [StoreSaleController::class, 'index'])
 Route::middleware(['auth', 'owner'])->group(function () {
     Route::get('/capital', [CapitalController::class, 'index'])->name('capital');
 
+    // Correct a balance outside a transaction (found / lost money, a GCash fee, a miscount)
+    Route::post('/balance/adjustments', [BalanceAdjustmentController::class, 'store'])->name('balance.adjustments.store');
+
     Route::get('/user-management', [UserManagementController::class, 'index'])->name('user-management');
     Route::post('/user-management', [UserManagementController::class, 'store'])->name('user-management.store');
     Route::post('/user-management/{user}/password', [UserManagementController::class, 'resetPassword'])->name('user-management.password');
+    Route::post('/user-management/{user}/deactivate', [UserManagementController::class, 'deactivate'])->name('user-management.deactivate');
+    Route::post('/user-management/{user}/reactivate', [UserManagementController::class, 'reactivate'])->name('user-management.reactivate');
+    Route::patch('/user-management/{user}/role', [UserManagementController::class, 'updateRole'])->name('user-management.role');
 
     // The owner's shop settings and backup (Settings page)
     Route::put('/settings/shop/rates', [ShopSettingsController::class, 'updateRates'])->name('settings.shop.rates');

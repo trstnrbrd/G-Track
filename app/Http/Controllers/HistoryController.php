@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
-use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -20,8 +19,7 @@ class HistoryController extends Controller
     {
         $filters = $this->filters($request);
 
-        $query = Transaction::query()->with(['user', 'session', 'voidedBy']);
-        $this->applyFilters($query, $filters);
+        $query = Transaction::query()->with(['user', 'session', 'voidedBy'])->matchingFilters($filters);
 
         // Totals skip voided rows; the list below still shows them, struck through.
         $counted = (clone $query)->counted();
@@ -64,44 +62,5 @@ class HistoryController extends Controller
             'from' => $validated['from'] ?? null,
             'to' => $validated['to'] ?? null,
         ];
-    }
-
-    private function applyFilters(Builder $query, array $filters): void
-    {
-        match ($filters['range']) {
-            'today' => $query->whereDate('created_at', today()),
-            // A rolling 7 days, not Monday-to-now: on a Monday morning "this
-            // week" would be empty even though yesterday's rows exist.
-            'week' => $query->where('created_at', '>=', today()->subDays(6)),
-            'month' => $query->where('created_at', '>=', now()->startOfMonth()),
-            'last30' => $query->where('created_at', '>=', today()->subDays(29)),
-            'custom' => $this->applyCustomRange($query, $filters),
-            default => null,
-        };
-
-        if ($filters['type'] !== 'all') {
-            $query->where('type', $filters['type']);
-        }
-
-        if ($filters['search']) {
-            $search = $filters['search'];
-
-            $query->where(function (Builder $q) use ($search) {
-                $q->where('reference_number', 'like', "%{$search}%")
-                    ->orWhere('voided_reference', 'like', "%{$search}%")
-                    ->orWhere('mobile_number', 'like', "%{$search}%");
-            });
-        }
-    }
-
-    private function applyCustomRange(Builder $query, array $filters): void
-    {
-        if ($filters['from']) {
-            $query->whereDate('created_at', '>=', $filters['from']);
-        }
-
-        if ($filters['to']) {
-            $query->whereDate('created_at', '<=', $filters['to']);
-        }
     }
 }

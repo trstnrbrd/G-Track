@@ -109,7 +109,7 @@
                                 <p class="text-sm font-medium text-gray-900">{{ $user->name }}</p>
                                 <p class="truncate text-xs text-gray-500">{{ $user->email }}</p>
                             </div>
-                            <span class="shrink-0 text-xs text-gray-500">{{ $user->isSuperAdmin() ? 'Owner' : 'Staff' }}</span>
+                            <span class="shrink-0 text-xs text-gray-500">{{ $user->isSuperAdmin() ? 'Owner' : 'Staff' }}{{ $user->isDeactivated() ? ' · Deactivated' : '' }}</span>
                         </a>
                     @endforeach
                 </div>

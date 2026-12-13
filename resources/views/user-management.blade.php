@@ -7,6 +7,7 @@
     @php
         $roleLabels = ['super_admin' => 'Owner', 'admin' => 'Staff'];
         $roleOptions = ['all' => 'All roles', 'super_admin' => 'Owner', 'admin' => 'Staff'];
+        $statusOptions = ['all' => 'Any status', 'active' => 'Active', 'deactivated' => 'Deactivated'];
 
         // A failed save reloads the page: reopen the modal that was in use.
         $reopenCreate = $errors->createUser->any();
@@ -28,7 +29,7 @@
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h2 class="text-gray-900 text-lg font-bold">User Management</h2>
-                    <p class="text-sm text-gray-600 mt-1">Create accounts and reset passwords. {{ $total }} {{ Str::plural('account', $total) }}.</p>
+                    <p class="text-sm text-gray-600 mt-1">Create accounts, reset passwords, change roles. Leaving staff are deactivated, never deleted. {{ $total }} {{ Str::plural('account', $total) }}.</p>
                 </div>
                 <button type="button" @click="openCreate()"
                         class="px-4 py-2.5 rounded-xl font-semibold text-white bg-gcash-600 hover:bg-gcash-700 transition active:scale-95">
@@ -37,7 +38,7 @@
             </div>
 
             <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-2xl border border-gray-200 p-6 mb-6">
-                <div class="grid grid-cols-4 gap-4 items-end">
+                <div class="grid grid-cols-5 gap-4 items-end">
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-600 mb-2">Search</label>
                         <input type="text" name="search" value="{{ $filters['search'] }}" placeholder="Name or email..."
@@ -48,6 +49,14 @@
                         <select name="role" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                             @foreach ($roleOptions as $value => $label)
                                 <option value="{{ $value }}" @selected($filters['role'] === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-2">Status</label>
+                        <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
+                            @foreach ($statusOptions as $value => $label)
+                                <option value="{{ $value }}" @selected($filters['status'] === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -62,7 +71,7 @@
                 @if ($users->isEmpty())
                     <div class="p-12 text-center">
                         <p class="text-sm font-medium text-gray-900">No users found</p>
-                        <p class="mt-1 text-sm text-gray-500">Try a different search or role.</p>
+                        <p class="mt-1 text-sm text-gray-500">Try a different search, role or status.</p>
                     </div>
                 @else
                     <table class="w-full">
@@ -72,15 +81,19 @@
                                 <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Email</th>
                                 <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Role</th>
                                 <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Created</th>
-                                <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Password</th>
+                                <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($users as $user)
-                                <tr>
-                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                                <tr class="{{ $user->isDeactivated() ? 'bg-gray-50' : '' }}">
+                                    <td class="px-6 py-4 text-sm font-medium {{ $user->isDeactivated() ? 'text-gray-500' : 'text-gray-900' }}">
                                         {{ $user->name }}
                                         @if ($user->is(auth()->user()))<span class="ml-1 text-xs font-normal text-gray-500">(you)</span>@endif
+                                        @if ($user->isDeactivated())
+                                            <span title="Deactivated {{ $user->deactivated_at->format('M j, Y') }}"
+                                                  class="ml-1 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border border-gray-300 text-gray-600">Deactivated</span>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $user->email }}</td>
                                     <td class="px-6 py-4">
@@ -88,11 +101,7 @@
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $user->created_at?->format('M j, Y') ?? '—' }}</td>
                                     <td class="px-6 py-3 text-right">
-                                        @unless ($user->is(auth()->user()))
-                                            <button type="button"
-                                                    @click="openReset(@js(['id' => $user->id, 'name' => $user->name, 'url' => route('user-management.password', $user, false)]))"
-                                                    class="px-3 py-1.5 text-xs font-semibold text-gcash-600 rounded-lg hover:bg-gcash-50 transition">Reset password</button>
-                                        @endunless
+                                        @include('partials.user-actions', ['user' => $user])
                                     </td>
                                 </tr>
                             @endforeach
@@ -119,38 +128,48 @@
             <form method="GET" action="{{ route('user-management') }}" class="bg-surface rounded-2xl border border-gray-200 p-3 mb-2 space-y-2">
                 <input type="text" name="search" value="{{ $filters['search'] }}" placeholder="Name or email..."
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
-                <select name="role" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
-                    @foreach ($roleOptions as $value => $label)
-                        <option value="{{ $value }}" @selected($filters['role'] === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <select name="role" aria-label="Role" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
+                        @foreach ($roleOptions as $value => $label)
+                            <option value="{{ $value }}" @selected($filters['role'] === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <select name="status" aria-label="Status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
+                        @foreach ($statusOptions as $value => $label)
+                            <option value="{{ $value }}" @selected($filters['status'] === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <button type="submit" class="w-full px-4 py-2.5 bg-gcash-600 hover:bg-gcash-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">Apply</button>
             </form>
 
             @forelse ($users as $user)
-                <div class="bg-surface rounded-2xl border border-gray-200 p-3 mb-2">
+                <div class="rounded-2xl border border-gray-200 p-3 mb-2 {{ $user->isDeactivated() ? 'bg-gray-50' : 'bg-surface' }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-gray-900 truncate">
+                            <p class="text-sm font-semibold truncate {{ $user->isDeactivated() ? 'text-gray-500' : 'text-gray-900' }}">
                                 {{ $user->name }}
                                 @if ($user->is(auth()->user()))<span class="text-xs font-normal text-gray-500">(you)</span>@endif
                             </p>
                             <p class="text-xs text-gray-500 truncate">{{ $user->email }}</p>
                         </div>
-                        <span class="shrink-0 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700">{{ $roleLabels[$user->role] ?? $user->role }}</span>
+                        <div class="shrink-0 flex flex-col items-end gap-1">
+                            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700">{{ $roleLabels[$user->role] ?? $user->role }}</span>
+                            @if ($user->isDeactivated())
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border border-gray-300 text-gray-600">Deactivated</span>
+                            @endif
+                        </div>
                     </div>
                     @unless ($user->is(auth()->user()))
-                        <div class="mt-3 pt-2 border-t border-gray-100 flex justify-end">
-                            <button type="button"
-                                    @click="openReset(@js(['id' => $user->id, 'name' => $user->name, 'url' => route('user-management.password', $user, false)]))"
-                                    class="px-3 py-2 text-xs font-semibold text-gcash-600 rounded-lg hover:bg-gcash-50 transition">Reset password</button>
+                        <div class="mt-3 pt-2 border-t border-gray-100">
+                            @include('partials.user-actions', ['user' => $user])
                         </div>
                     @endunless
                 </div>
             @empty
                 <div class="bg-surface rounded-2xl border border-gray-200 p-6 text-center">
                     <p class="text-sm font-medium text-gray-900">No users found</p>
-                    <p class="mt-1 text-xs text-gray-500">Try a different search or role.</p>
+                    <p class="mt-1 text-xs text-gray-500">Try a different search, role or status.</p>
                 </div>
             @endforelse
 
@@ -300,6 +319,33 @@
     </div>
 
     <script>
+        // Every role / access change is confirmed first: it takes effect at once.
+        function confirmUserAction(event, options) {
+            event.preventDefault();
+            const form = event.target;
+
+            Swal.fire({
+                title: options.title,
+                text: options.text,
+                showCancelButton: true,
+                confirmButtonText: options.confirm,
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    popup: 'rounded-xl',
+                    confirmButton: options.danger
+                        ? 'px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition'
+                        : 'px-5 py-2.5 bg-gcash-600 hover:bg-gcash-700 text-white font-medium rounded-lg transition',
+                    cancelButton: 'px-5 py-2.5 bg-surface border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition',
+                    actions: 'gap-3',
+                },
+                buttonsStyling: false,
+            }).then((result) => {
+                if (result.isConfirmed) form.submit();
+            });
+
+            return false;
+        }
+
         function userManagement(config) {
             return {
                 createOpen: config.createOpen,

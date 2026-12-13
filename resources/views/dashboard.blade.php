@@ -275,6 +275,14 @@
                         return false;
                     }
 
+                    // Mirrors 'decimal:0,2' on the server.
+                    const centavos = /^\d+(\.\d{1,2})?$/;
+                    if (! centavos.test(document.getElementById('starting_gcash').value.trim())
+                        || ! centavos.test(document.getElementById('starting_cash').value.trim())) {
+                        Swal.showValidationMessage('Use at most 2 decimal places (centavos).');
+                        return false;
+                    }
+
                     return { gcash, cash };
                 }
             }).then((result) => {
@@ -363,6 +371,11 @@
                     }
                     if (counted < 0) {
                         Swal.showValidationMessage('The count can’t be negative.');
+                        return false;
+                    }
+                    // Mirrors 'decimal:0,2' on the server.
+                    if (! /^\d+(\.\d{1,2})?$/.test(raw.trim())) {
+                        Swal.showValidationMessage('Use at most 2 decimal places (centavos).');
                         return false;
                     }
 

@@ -50,8 +50,8 @@ _Last reviewed: 2026-12-09, on branch `staging`. 202 tests passing._
 | 5 | `APP_DEBUG=true` | Any 500 error shows code, paths and config values to whoever is looking at the phone | 1 (go-live) |
 | 6 ✅ | A transaction with the **wrong amount or type** can't be fixed | Only mobile/reference are editable. A typo stays in the balances, earnings and PDFs forever | 2 ❓ |
 | 7 ✅ | End Day doesn't ask "how much cash is actually in the drawer?" | No kulang/sobra (short/over) check, which is the whole point of reconciliation | 2 ❓ |
-| 8 | `BalanceAdjustment` table exists but nothing uses it | No audited way to correct a balance | 2 |
-| 9 | Staff can't be **deactivated**, roles can't be changed | When someone leaves, the only option is deleting them, which breaks history | 3 ❓ |
+| 8 ✅ | `BalanceAdjustment` table exists but nothing uses it | Done 2026-12-13 (2.3) | 2 |
+| 9 ✅ | Staff can't be **deactivated**, roles can't be changed | Done 2026-12-13 | 3 |
 | 10 | Nothing stops removing / demoting the **last owner** | Locks the shop out of its own owner pages | 3 |
 | 11 ✅ | `verified` middleware is on routes but email verification is off | Dead code that looks like protection | 1 |
 | 12 | Missing indexes / foreign key on `transactions` | Fine today, slow in a year | 4 |
@@ -146,7 +146,7 @@ On 2026-12-09 MySQL froze (InnoDB stuck on an internal lock) and every page sat 
 
 Goal: when staff make a mistake, there's a correct, audited way to fix it, and End Day actually reconciles.
 
-2.1 and 2.2 done 2026-12-09. 2.3 is unblocked.
+2.1 and 2.2 done 2026-12-09, 2.3 done 2026-12-13. Phase 2 is complete.
 
 ### 2.1 Void a transaction ✅ (D1: owner only, open day only)
 
@@ -165,14 +165,14 @@ The right fix for a wrong amount or type is **void + re-record**, never editing 
 - [x] Balance page and the sessions PDF show the variance per day. Auto-closed days have no count, so they show "not counted".
 - [x] ~~GCash count~~: decided against (D2 = cash only).
 
-### 2.3 Balance adjustments (owner only)
+### 2.3 Balance adjustments (owner only) ✅ (done 2026-12-13)
 
-The table exists ([database.md → balance_adjustments](database.md#balance_adjustments)). Build the UI on it for corrections that aren't a transaction: a top-up, a found ₱100, a fee GCash itself charged.
+Corrections that aren't a transaction: a found ₱100, money missing, a fee GCash itself charged, a miscount. **Not** for top-ups or loans: those are capital entries, or puhunan / utang stop adding up, and the modal says so.
 
-- [ ] Owner-only route + modal: account (cash/gcash), add/subtract, amount, **required reason**.
-- [ ] Applies inside `DB::transaction()` with `Balance::locked()`; needs an open day; can't take a balance below zero.
-- [ ] Add `daily_session_id` to the table so an adjustment belongs to a day and shows on that day's Balance row.
-- [ ] Listed on the Balance page; never counted as earnings.
+- [x] Owner-only route (`balance.adjustments.store`) + modal on the Balance page: account (cash/gcash), add/subtract, amount, **required reason**, live "₱3,000 → ₱3,100" preview.
+- [x] Applies inside `DB::transaction()` with `Balance::locked()`; needs an open day; can't take a balance below zero.
+- [x] `daily_session_id` on the table, so an adjustment belongs to a day and shows on that day's Balance row and in the Daily Balance PDF.
+- [x] Never counted as earnings. `BalanceAdjustmentTest`.
 
 ---
 
@@ -185,35 +185,36 @@ The table exists ([database.md → balance_adjustments](database.md#balance_adju
 
 ---
 
-## Phase 3: Accounts and roles
+## Phase 3: Accounts and roles ✅ (done 2026-12-13)
 
-### 3.1 Deactivate instead of delete ❓ D3
+### 3.1 Deactivate instead of delete ✅ (D3: deactivate)
 
-- [ ] Migration: `deactivated_at` (nullable dateTime) on `users`.
-- [ ] Login refuses a deactivated user with a clear message. Their open sessions are deleted at the moment of deactivation (same as password reset does).
-- [ ] User Management: Deactivate / Reactivate buttons; deactivated users shown greyed, filterable.
-- [ ] History still shows their name on old transactions. That's the point of not deleting.
+- [x] Migration: `deactivated_at` (nullable dateTime) on `users`.
+- [x] Login refuses a deactivated user with a clear message (only after the right password, so a guesser learns nothing). Deactivating deletes their sessions and rotates `remember_token`; `EnsureUserIsActive` (web middleware) signs out anyone still holding a session on their next request.
+- [x] User Management: Deactivate / Reactivate (confirmed first); deactivated users shown greyed with a badge, Status filter. Global search labels them too.
+- [x] History still shows their name on old transactions. That's the point of not deleting.
 
-### 3.2 Change role
+### 3.2 Change role ✅
 
-- [ ] Owner can promote staff → owner and demote owner → staff.
+- [x] Owner can promote staff → owner and demote owner → staff ("Make owner" / "Make staff", confirmed first).
 
-### 3.3 Never zero owners
+### 3.3 Never zero owners ✅
 
-- [ ] Deactivating or demoting is refused if it would leave **no active owner**. Enforce in the controller, test it.
-- [ ] An owner can't deactivate or demote themselves (same pattern as `resetPassword` already refuses self).
+- [x] Deactivating or demoting is refused if it would leave **no active owner**. The count and the write happen in one transaction with the owner rows locked, so two owners removing each other at once can't both succeed. `AccountAccessTest`.
+- [x] An owner can't deactivate or demote themselves.
 
 ---
 
-## Phase 4: Database hardening
+## Phase 4: Database hardening ✅ (done 2026-12-14)
 
 Details and reasoning in [database.md → Gaps](database.md#gaps-and-planned-changes).
 
-- [ ] Index `transactions(created_at)`, and `(daily_session_id, type)`.
-- [ ] Foreign key `transactions.daily_session_id → daily_sessions.id` (check no orphans first).
-- [ ] History date filters: replace `whereDate()` with a `>= start of day` / `< start of next day` range, so the new index is used.
-- [ ] Decide D4 (CHECK constraints) and apply.
-- [ ] Re-run the export memory measurement in `config/gtrack.php` only if export queries change.
+- [x] Index `transactions(created_at)`, and `(daily_session_id, type)` (replaces the old single-column index).
+- [x] Foreign key `transactions.daily_session_id → daily_sessions.id`. No orphans in the live data first; restrict on delete.
+- [x] Day filters are ranges (`FiltersByDay` trait: `createdOnDay` / `createdFromDay` / `createdUpToDay`), so the index is used. History and its PDF now share one scope, `Transaction::matchingFilters()`, instead of two copies.
+- [x] D4: CHECK constraints on MySQL / MariaDB (amounts > 0, balances ≥ 0, capital kind / balance in list). Probed by hand on MariaDB: every bad row refused.
+- [x] Server-side validation audit: every money field is now `decimal:0,2` (no `1e3`, no `100.555` rounded silently), mirrored live in each modal and in Start / End Day. Profile email stored lowercase. Unused `ProfileUpdateRequest` removed. `DatabaseHardeningTest`.
+- [x] Export memory: not re-measured. The queries changed only in their date `where`, not in what they load.
 
 ---
 
@@ -265,8 +266,8 @@ Fill in the answer and the date. Until a decision has an answer, its phase stays
 |---|---|---|---|
 | D1 | **Voiding.** Who can void: owner only, or staff for the current day only? After End Day, can a past day's transaction still be voided? Can the voided reference number be used again? | 2.1 | Owner (mama) only; open day only; reference reusable (2026-12-09) |
 | D2 | **End Day count.** Does staff count the drawer at closing every day? Count GCash too (read from the app)? Is a variance just shown, or must staff type a note when it's not zero? | 2.2 | Counted every day; cash only; note optional (2026-12-09) |
-| D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | |
-| D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | |
+| D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | Deactivate (2026-12-13) |
+| D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | Add, plus a server-side validation audit (2026-12-14) |
 | D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | |
-| D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | |
+| D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | ₱10, config already right (2026-12-13) |
 | D7 | **Session length / keep-alive** (1.3). A or B? | 1.3 | A: keep-alive ping (2026-12-09) |

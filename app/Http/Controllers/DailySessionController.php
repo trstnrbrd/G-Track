@@ -18,8 +18,8 @@ class DailySessionController extends Controller
         // Zero is legitimate: the shop can open with an empty drawer, or with
         // no GCash float until the owner tops up.
         $validated = $request->validate([
-            'starting_gcash' => ['required', 'numeric', 'min:0', 'max:10000000'],
-            'starting_cash' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'starting_gcash' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:10000000'],
+            'starting_cash' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:10000000'],
         ]);
 
         $alreadyOpen = false;
@@ -78,7 +78,7 @@ class DailySessionController extends Controller
         // next to what the system expected; the difference is shown, not
         // enforced — a shortfall is information for the owner, not a lock.
         $count = $request->validate([
-            'counted_cash' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'counted_cash' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:10000000'],
             'count_note' => ['nullable', 'string', 'max:150'],
         ], [
             'counted_cash.required' => 'Count the cash in the drawer and enter it.',
