@@ -2,7 +2,7 @@
     @php
         $user = Auth::user();
         $initial = strtoupper(substr(explode(' ', trim($user->name))[0], 0, 1));
-        $field = 'w-full px-4 py-3 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition';
+        $field = 'w-full px-4 py-3 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:border-transparent transition';
     @endphp
 
     {{-- .pb-safe-nav clears the mobile tab bar (it overrides the py-* bottom padding). --}}
@@ -13,22 +13,22 @@
             <p class="mt-2 text-sm text-gray-600">Your account, your password, and how GTrack looks on this device.</p>
         </div>
 
-        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-surface" aria-labelledby="account-heading">
+        <section class="overflow-hidden rounded-xl border border-gray-200 bg-surface" aria-labelledby="account-heading">
             <div class="flex items-center gap-4 px-5 py-5 sm:px-6">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-lg font-bold text-white">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gcash-600 text-lg font-bold text-white">
                     {{ $initial }}
                 </div>
                 <div class="min-w-0">
                     <h3 id="account-heading" class="truncate text-base font-semibold text-gray-900">{{ $user->name }}</h3>
                     <p class="mt-0.5 truncate text-sm text-gray-500">{{ $user->email }}</p>
                 </div>
-                <span class="ml-auto shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                <span class="ml-auto shrink-0 rounded-full bg-gcash-50 px-2.5 py-1 text-xs font-semibold text-gcash-700">
                     {{ $user->isSuperAdmin() ? 'Owner' : 'Staff' }}
                 </span>
             </div>
         </section>
 
-        <section class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-surface" aria-labelledby="account-settings-heading">
+        <section class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-surface" aria-labelledby="account-settings-heading">
             <div class="border-b border-gray-100 px-5 py-4 sm:px-6">
                 <h3 id="account-settings-heading" class="text-sm font-semibold text-gray-900">Account</h3>
                 <p class="mt-1 text-sm text-gray-500">Your sign-in and account information.</p>
@@ -48,18 +48,18 @@
                      })"
                      class="px-5 py-4 sm:px-6">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gcash-50 text-gcash-600">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-medium text-gray-800">Profile details</p>
                             <p class="mt-0.5 truncate text-sm text-gray-500">{{ $user->name }} · {{ $user->email }}</p>
                             @if (session('status') === 'profile-updated')
-                                <p class="mt-1 text-sm font-medium text-blue-600">Saved.</p>
+                                <p class="mt-1 text-sm font-medium text-gcash-600">Saved.</p>
                             @endif
                         </div>
                         <button type="button" @click="open = ! open" :aria-expanded="open"
-                                class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-gcash-600 transition hover:bg-gcash-50 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                             <span x-text="open ? 'Cancel' : 'Edit'"></span>
                         </button>
                     </div>
@@ -86,7 +86,7 @@
 
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="submit" :disabled="!! blockedReason || submitting"
-                                        class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                        class="rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                                     Save changes
                                 </button>
                                 <p x-show="blockedReason && ! nameError && ! emailError" x-cloak x-text="blockedReason" class="text-sm text-gray-500"></p>
@@ -105,11 +105,11 @@
                             <p class="text-sm font-medium text-gray-800">Password</p>
                             <p class="mt-0.5 text-sm text-gray-500">Keep your account secure with a strong password.</p>
                             @if (session('status') === 'password-updated')
-                                <p class="mt-1 text-sm font-medium text-blue-600">Password updated.</p>
+                                <p class="mt-1 text-sm font-medium text-gcash-600">Password updated.</p>
                             @endif
                         </div>
                         <button type="button" @click="open = ! open" :aria-expanded="open"
-                                class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-gcash-600 transition hover:bg-gcash-50 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                             <span x-text="open ? 'Cancel' : 'Change'"></span>
                         </button>
                     </div>
@@ -146,7 +146,7 @@
                                 <x-password-input id="settings_password_confirmation" name="password_confirmation" model="confirmation"
                                                   invalid="mismatch" @input="serverPassword = ''" />
                                 <p x-show="mismatch" x-cloak class="mt-1.5 text-xs font-medium text-red-500">Doesn't match yet.</p>
-                                <p x-show="matches" x-cloak class="mt-1.5 flex items-center gap-1 text-xs font-medium text-blue-600">
+                                <p x-show="matches" x-cloak class="mt-1.5 flex items-center gap-1 text-xs font-medium text-gcash-600">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                     Passwords match
                                 </p>
@@ -154,7 +154,7 @@
 
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="submit" :disabled="!! blockedReason || submitting"
-                                        class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                        class="rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                                     Update password
                                 </button>
                                 <p x-show="showReason" x-cloak x-text="blockedReason" class="text-sm text-gray-500"></p>
@@ -181,12 +181,12 @@
                                 @endif
                             </p>
                             @if (session('status') === 'signed-out-others')
-                                <p class="mt-1 text-sm font-medium text-blue-600">Signed out everywhere else.</p>
+                                <p class="mt-1 text-sm font-medium text-gcash-600">Signed out everywhere else.</p>
                             @endif
                         </div>
                         @if ($otherDevices !== null && $otherDevices['count'] > 0)
                             <button type="button" @click="open = ! open" :aria-expanded="open"
-                                    class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                    class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-gcash-600 transition hover:bg-gcash-50 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                                 <span x-text="open ? 'Cancel' : 'Sign out'"></span>
                             </button>
                         @endif
@@ -223,7 +223,7 @@
             @include('settings.partials.owner', ['shop' => $shop])
         @endif
 
-        <section class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-surface" aria-labelledby="app-settings-heading">
+        <section class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-surface" aria-labelledby="app-settings-heading">
             <div class="border-b border-gray-100 px-5 py-4 sm:px-6">
                 <h3 id="app-settings-heading" class="text-sm font-semibold text-gray-900">App</h3>
                 <p class="mt-1 text-sm text-gray-500">Settings for how GTrack works on this device.</p>
@@ -231,7 +231,7 @@
 
             <div x-data="{ theme: localStorage.getItem('gtrack-theme') || 'system', setTheme(value) { this.theme = value; window.setGTrackTheme(value); } }" class="px-5 py-4 sm:px-6">
                 <div class="flex items-start gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gcash-50 text-gcash-600">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m6.364-15.364l-1.06 1.06M6.696 17.304l-1.06 1.06m12.728 0l-1.06-1.06M6.696 6.696l-1.06-1.06M21 12h-1.5M4.5 12H3m12.75 0a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -242,20 +242,20 @@
 
                 <div class="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Theme preference">
                     <button type="button" @click="setTheme('light')" :aria-checked="theme === 'light'" role="radio"
-                            :class="theme === 'light' ? 'border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
-                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            :class="theme === 'light' ? 'border-gcash-600 bg-gcash-50 text-gcash-700 ring-1 ring-gcash-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
+                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m6.364-15.364l-1.06 1.06M6.696 17.304l-1.06 1.06m12.728 0l-1.06-1.06M6.696 6.696l-1.06-1.06M21 12h-1.5M4.5 12H3m12.75 0a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
                         Light
                     </button>
                     <button type="button" @click="setTheme('dark')" :aria-checked="theme === 'dark'" role="radio"
-                            :class="theme === 'dark' ? 'border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
-                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            :class="theme === 'dark' ? 'border-gcash-600 bg-gcash-50 text-gcash-700 ring-1 ring-gcash-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
+                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a5.25 5.25 0 006.75 5.032A6.75 6.75 0 1112.218 5.25 5.22 5.22 0 0012 6.75z"/></svg>
                         Dark
                     </button>
                     <button type="button" @click="setTheme('system')" :aria-checked="theme === 'system'" role="radio"
-                            :class="theme === 'system' ? 'border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
-                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            :class="theme === 'system' ? 'border-gcash-600 bg-gcash-50 text-gcash-700 ring-1 ring-gcash-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'"
+                            class="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17.25v-1.5a2.25 2.25 0 012.25-2.25h0a2.25 2.25 0 012.25 2.25v1.5m-7.5 0h10.5m-9-10.5h7.5A2.25 2.25 0 0118 9v6.75H6V9a2.25 2.25 0 012.25-2.25z"/></svg>
                         System
                     </button>

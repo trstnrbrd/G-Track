@@ -154,7 +154,7 @@
                     </div>
                 </form>
                 <a href="{{ route('search') }}" aria-label="Search"
-                   class="lg:hidden flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 {{ request()->routeIs('search') ? 'bg-gray-100' : '' }}">
+                   class="lg:hidden flex h-11 w-11 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 {{ request()->routeIs('search') ? 'bg-gray-100' : '' }}">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                     </svg>
@@ -163,7 +163,7 @@
                 {{-- Account dropdown --}}
                 <div x-data="{ open: false }" class="relative">
                     <button @click="open = !open"
-                            class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-white bg-gcash-600 transition hover:bg-gcash-700 focus:outline-none focus:ring-2 focus:ring-gcash-300 focus:ring-offset-2"
+                            class="w-11 h-11 lg:w-9 lg:h-9 rounded-full flex items-center justify-center font-semibold text-white bg-gcash-600 transition hover:bg-gcash-700 focus:outline-none focus:ring-2 focus:ring-gcash-300 focus:ring-offset-2"
                             :class="open ? 'ring-gcash-400' : 'ring-gcash-300'"
                             :aria-expanded="open"
                             aria-haspopup="true">
@@ -303,7 +303,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+                 class="relative bg-surface rounded-xl shadow-2xl w-full max-w-sm p-6 text-center">
 
                 <div class="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
                     <svg class="w-7 h-7 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

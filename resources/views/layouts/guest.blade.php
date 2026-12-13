@@ -42,7 +42,7 @@
                  The fluid is GCash blue only (gcash-800 → 600 → 200): it's the
                  brand accent. Green would say "cash". Behind it, a static gradient
                  stays visible if WebGL is unavailable or motion is reduced. --}}
-            <aside class="relative overflow-hidden h-52 rounded-b-[28px] lg:h-auto lg:w-1/2 xl:w-[55%] lg:rounded-2xl text-white"
+            <aside class="relative overflow-hidden h-52 rounded-b-[28px] lg:h-auto lg:w-1/2 xl:w-[55%] lg:rounded-xl text-white"
                    style="background: radial-gradient(120% 90% at 85% 10%, #163C93 0%, #0A1A45 45%, #060E24 100%);">
 
                 <div class="absolute inset-0"
@@ -73,7 +73,7 @@
                             x-data="{ step: 0 }"
                             x-init="if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => step = (step + 1) % 3, 3200)">
                             @foreach (['Start the day', 'Record cash in & out', 'End the day'] as $i => $label)
-                                <li class="flex h-28 flex-col justify-between rounded-2xl border p-4 transition-colors duration-500"
+                                <li class="flex h-28 flex-col justify-between rounded-xl border p-4 transition-colors duration-500"
                                     :class="step === {{ $i }}
                                         ? 'bg-[#FFFFFF] border-[#FFFFFF] text-[#0B1220]'
                                         : 'bg-[rgba(255,255,255,0.06)] border-[rgba(255,255,255,0.10)] text-[rgba(255,255,255,0.80)] backdrop-blur-sm'">

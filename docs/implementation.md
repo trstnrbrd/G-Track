@@ -222,7 +222,15 @@ Details and reasoning in [database.md → Gaps](database.md#gaps-and-planned-cha
 
 Everything needed to run GTrack for real at the shop, not on a dev laptop.
 
-**Blocked on D5** (where it runs, how phones reach it).
+**D5 decided (2026-12-14): Oracle Cloud Always Free, never upgraded.** No card charge is possible on an un-upgraded account. The shop PC was ruled out because it isn't on all the time; paid VPS ruled out (no budget). The known risk is that Oracle reclaims an idle Always Free VM (CPU p95 < 20% over 7 days, and GTrack will look idle), so the plan is built to survive losing the server:
+
+- [ ] Oracle account, home region **Singapore** (permanent). VM: Ubuntu 24.04, `VM.Standard.A1.Flex`, 1 OCPU / 6 GB (free cap is now 2 OCPU / 12 GB). SSH key auth only.
+- [ ] **One setup script** (`deploy/setup.sh`): Nginx or Caddy (HTTPS), PHP-FPM 8.2, MariaDB, Composer, the app, cron for `schedule:run`. Goal: a fresh VM → working GTrack in ~30 minutes.
+- [ ] **Nightly backup off the server** (Google Drive or similar), on top of the local `gtrack:backup`. A reclaimed VM must never mean lost data.
+- [ ] **Restore drill:** build a second VM from the script + last backup once, before go-live, and time it.
+- [ ] Public internet login: HTTPS only, `APP_DEBUG=false`, change the owner password that was shared in chat, strong passwords for every account.
+
+The 5.1 notes below were written for the shop-PC option; keep the `.env` / optimize / DB-user items, replace the XAMPP / Task Scheduler items with their Linux equivalents.
 
 ### 5.1 Production setup (assuming D5 = shop PC on the shop Wi-Fi)
 
@@ -268,6 +276,6 @@ Fill in the answer and the date. Until a decision has an answer, its phase stays
 | D2 | **End Day count.** Does staff count the drawer at closing every day? Count GCash too (read from the app)? Is a variance just shown, or must staff type a note when it's not zero? | 2.2 | Counted every day; cash only; note optional (2026-12-09) |
 | D3 | **Leaving staff.** Deactivate (recommended: keeps history) or allow real delete? | 3.1 | Deactivate (2026-12-13) |
 | D4 | **DB CHECK constraints** (amount > 0, kind in list): add them, or rely on validation only? Recommended: add. | 4 | Add, plus a server-side validation audit (2026-12-14) |
-| D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | |
+| D5 | **Hosting.** Shop PC + Wi-Fi (current assumption), or a cloud host so the owner can check from anywhere? Cloud changes the security and backup sections a lot. | 5 | Oracle Always Free, not upgraded; off-server backups + setup script for the reclaim risk (2026-12-14) |
 | D6 | **Fee at exactly ₱500.** Config charges ₱10; the owner's examples said ₱15. (Carried over from CLAUDE.md.) | — | ₱10, config already right (2026-12-13) |
 | D7 | **Session length / keep-alive** (1.3). A or B? | 1.3 | A: keep-alive ping (2026-12-09) |

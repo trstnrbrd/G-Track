@@ -8,7 +8,7 @@
      they were recorded with. --}}
 
 @php
-    $input = 'px-3 py-2 rounded-lg border bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition';
+    $input = 'px-3 py-2 rounded-lg border bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:border-transparent transition';
     $backupAge = $shop['backup']['at']?->diffInDays(now());
     $backupStale = $shop['backup']['at'] === null || ((int) $backupAge) >= 7;
 
@@ -17,7 +17,7 @@
         : null;
 @endphp
 
-<section class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-surface" aria-labelledby="shop-settings-heading">
+<section class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-surface" aria-labelledby="shop-settings-heading">
     <div class="border-b border-gray-100 px-5 py-4 sm:px-6">
         <h3 id="shop-settings-heading" class="text-sm font-semibold text-gray-900">Shop</h3>
         <p class="mt-1 text-sm text-gray-500">Rates and rules for the whole shop. Only the owner sees this.</p>
@@ -32,7 +32,7 @@
                     <p class="text-sm font-medium text-gray-800">Service charge rates</p>
                     <p class="mt-0.5 text-sm text-gray-500">The fee for each amount. Used by the Cash In / Cash Out form and recorded with every transaction.</p>
                 </div>
-                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['bracketsCustom'] ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['bracketsCustom'] ? 'bg-gcash-50 text-gcash-700' : 'bg-gray-100 text-gray-600' }}">
                     {{ $shop['bracketsCustom'] ? 'Custom' : 'Default' }}
                 </span>
             </div>
@@ -46,7 +46,7 @@
 
                 <div class="space-y-2">
                     <template x-for="(row, i) in rows" :key="row.id">
-                        <div :id="'rate-row-' + row.id" class="rounded-lg transition" :class="highlight === row.id ? 'ring-2 ring-blue-300 ring-offset-2' : ''">
+                        <div :id="'rate-row-' + row.id" class="rounded-lg transition" :class="highlight === row.id ? 'ring-2 ring-gcash-300 ring-offset-2' : ''">
                             <div class="flex items-center gap-2">
                                 <span class="w-14 shrink-0 text-xs font-medium leading-tight text-gray-600" x-text="i === last ? 'Above ₱' + aboveText : 'Up to ₱'"></span>
 
@@ -79,20 +79,20 @@
                 {{-- A row that was removed by mistake can be put back. --}}
                 <p x-show="removed" x-cloak class="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
                     <span>Removed the <span class="font-semibold" x-text="removed ? removed.label : ''"></span> row.</span>
-                    <button type="button" @click="undo()" class="font-semibold text-blue-600 hover:text-blue-700">Undo</button>
+                    <button type="button" @click="undo()" class="font-semibold text-gcash-600 hover:text-gcash-700">Undo</button>
                 </p>
 
                 {{-- Limits edited out of order: one tap puts them right. --}}
                 <p x-show="outOfOrder" x-cloak class="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
                     <span>The limits aren't in order, lowest first.</span>
-                    <button type="button" @click="sortRows()" class="font-semibold text-blue-600 hover:text-blue-700">Sort rows</button>
+                    <button type="button" @click="sortRows()" class="font-semibold text-gcash-600 hover:text-gcash-700">Sort rows</button>
                 </p>
 
                 {{-- New rows go in by themselves, in the right place — type the
                      limit and fee here and it is slotted between the rows around it. --}}
                 <div class="mt-3">
                     <button type="button" @click="openAdd()" x-show="! addOpen && rows.length < 12"
-                            class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50">
+                            class="rounded-lg px-3 py-2 text-xs font-semibold text-gcash-600 transition hover:bg-gcash-50">
                         + Add a row
                     </button>
 
@@ -114,7 +114,7 @@
 
                         <div class="mt-3 flex flex-wrap items-center gap-2">
                             <button type="button" data-add-row @click="confirmAdd()" :disabled="!! addBlockedReason"
-                                    class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                                    class="rounded-lg bg-gcash-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed">
                                 Add row
                             </button>
                             <button type="button" @click="addOpen = false"
@@ -128,7 +128,7 @@
                 <div class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-600">
                     <span>Try an amount: ₱</span>
                     <input type="number" inputmode="decimal" min="1" x-model="preview" aria-label="Amount to try"
-                           class="w-24 rounded-lg border border-gray-200 bg-surface px-2 py-1 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                           class="w-24 rounded-lg border border-gray-200 bg-surface px-2 py-1 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-gcash-500">
                     <span>→ fee</span>
                     <span class="font-semibold text-gray-900 tabular-nums" x-text="previewFee === null ? '—' : '₱' + previewFee.toLocaleString('en-PH')"></span>
                 </div>
@@ -139,7 +139,7 @@
 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     <button type="submit" :disabled="!! blockedReason || submitting"
-                            class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            class="rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         Save rates
                     </button>
                     <p x-show="blockedReason" x-cloak x-text="blockedReason" class="text-sm text-gray-500"></p>
@@ -164,7 +164,7 @@
                     <p class="text-sm font-medium text-gray-800">Quick amounts</p>
                     <p class="mt-0.5 text-sm text-gray-500">The one-tap buttons above the Amount field.</p>
                 </div>
-                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['quickCustom'] ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['quickCustom'] ? 'bg-gcash-50 text-gcash-700' : 'bg-gray-100 text-gray-600' }}">
                     {{ $shop['quickCustom'] ? 'Custom' : 'Default' }}
                 </span>
             </div>
@@ -191,7 +191,7 @@
 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     <button type="submit" :disabled="!! blockedReason"
-                            class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            class="rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         Save amounts
                     </button>
                     <p x-show="blockedReason && ! error" x-cloak x-text="blockedReason" class="text-sm text-gray-500"></p>
@@ -214,7 +214,7 @@
                     <p class="text-sm font-medium text-gray-800">Close a forgotten day after</p>
                     <p class="mt-0.5 text-sm text-gray-500">If End Day is never pressed, the day is closed automatically after this many hours. Make it longer than your longest day.</p>
                 </div>
-                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['autoCloseCustom'] ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $shop['autoCloseCustom'] ? 'bg-gcash-50 text-gcash-700' : 'bg-gray-100 text-gray-600' }}">
                     {{ $shop['autoCloseCustom'] ? 'Custom' : 'Default' }}
                 </span>
             </div>
@@ -238,7 +238,7 @@
 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     <button type="submit" :disabled="!! blockedReason"
-                            class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            class="rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                         Save
                     </button>
                     <p x-show="blockedReason && ! error" x-cloak x-text="blockedReason" class="text-sm text-gray-500"></p>
@@ -257,7 +257,7 @@
 </section>
 
 {{-- ===== Backup ===== --}}
-<section class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-surface" aria-labelledby="backup-heading">
+<section class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-surface" aria-labelledby="backup-heading">
     <div class="border-b border-gray-100 px-5 py-4 sm:px-6">
         <h3 id="backup-heading" class="text-sm font-semibold text-gray-900">Backup</h3>
         <p class="mt-1 text-sm text-gray-500">A copy of every transaction, balance, and account. Keep one somewhere other than this PC.</p>
@@ -281,7 +281,7 @@
                 @endif
             </div>
             <a href="{{ route('settings.backup') }}"
-               class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+               class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-gcash-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gcash-700 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:ring-offset-2">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 Download backup
             </a>

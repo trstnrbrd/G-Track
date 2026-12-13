@@ -29,7 +29,7 @@
                 @if (old('email', $request->email)) readonly @endif
                 autocomplete="username"
                 @input="serverEmail = ''"
-                class="w-full px-4 py-3 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition read-only:text-gray-500 read-only:cursor-default"
+                class="w-full px-4 py-3 rounded-xl border bg-gray-50 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gcash-500 focus:border-transparent transition read-only:text-gray-500 read-only:cursor-default"
                 :class="serverEmail ? 'border-red-400 ring-1 ring-red-200' : 'border-gray-200'"
             />
             <p x-show="serverEmail" x-cloak x-text="serverEmail" class="text-red-500 text-xs mt-1.5 font-medium"></p>
@@ -70,7 +70,7 @@
         <button
             type="submit"
             :disabled="!! blockedReason || submitting"
-            class="w-full py-3 px-4 rounded-xl font-semibold text-white text-sm tracking-wide shadow-md transition duration-200 hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+            class="w-full py-3 px-4 rounded-xl font-semibold text-white text-sm tracking-wide transition duration-200 hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
             style="background: linear-gradient(90deg, #0070FF 0%, #00AAFF 100%);"
         >
             Set password

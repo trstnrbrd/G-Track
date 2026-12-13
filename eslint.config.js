@@ -29,6 +29,15 @@ export default [
         },
     },
     {
+        // Node scripts; functions passed to page.evaluate() run in the browser.
+        files: ['scripts/**/*.mjs'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: { ...globals.node, ...globals.browser },
+        },
+    },
+    {
         files: ['*.config.js'],
         languageOptions: { globals: { ...globals.node } },
     },

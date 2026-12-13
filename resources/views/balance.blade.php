@@ -12,18 +12,18 @@
     <div class="hidden lg:block max-w-7xl mx-auto px-8 py-8">
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('balance') }}" class="bg-surface rounded-2xl shadow-sm p-6 mb-6">
+        <form method="GET" action="{{ route('balance') }}" class="bg-surface rounded-xl border border-gray-200 p-6 mb-6">
             <div class="grid grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-2">Date Range</label>
-                    <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                         @foreach ($rangeOptions as $value => $label)
                             <option value="{{ $value }}" @selected($range === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-span-2 flex items-end justify-end">
-                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
+                    <button type="submit" class="px-4 py-2 bg-gcash-600 hover:bg-gcash-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
                         Apply Filter
                     </button>
                 </div>
@@ -31,7 +31,7 @@
         </form>
 
         {{-- Daily Balance Table --}}
-        <div class="bg-surface rounded-2xl shadow-sm overflow-hidden">
+        <div class="bg-surface rounded-xl border border-gray-200 overflow-hidden">
             <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-gray-800 text-lg font-bold">Daily Balance Summary</h2>
@@ -101,8 +101,8 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if ($session->isActive())
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Active
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gcash-50 text-gcash-700">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-gcash-500"></span> Active
                                             </span>
                                         @elseif ($session->auto_closed)
                                             <span title="Closed automatically — these balances were never counted by hand"
@@ -156,16 +156,16 @@
      <div class="lg:hidden max-w-md mx-auto min-h-screen bg-canvas px-3 py-3 pb-safe-nav">
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('balance') }}" class="bg-surface rounded-2xl shadow-sm p-3 mb-2 space-y-2">
+        <form method="GET" action="{{ route('balance') }}" class="bg-surface rounded-xl border border-gray-200 p-3 mb-2 space-y-2">
             <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1.5">Date Range</label>
-                <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <select name="range" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gcash-500 focus:border-gcash-500">
                     @foreach ($rangeOptions as $value => $label)
                         <option value="{{ $value }}" @selected($range === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
+            <button type="submit" class="w-full px-4 py-2.5 bg-gcash-600 hover:bg-gcash-700 text-white text-sm font-semibold rounded-lg transition active:scale-95">
                 Apply Filter
             </button>
         </form>
@@ -185,7 +185,7 @@
 
         @forelse ($sessions as $session)
             @php $stats = $totals->get($session->id); @endphp
-            <div class="bg-surface rounded-2xl shadow-sm p-3 mb-2">
+            <div class="bg-surface rounded-xl border border-gray-200 p-3 mb-2">
                 <div class="flex items-center justify-between mb-3">
                     <div>
                         <p class="text-sm font-bold text-gray-900">{{ $session->started_at->format('M j, Y') }}</p>
@@ -198,8 +198,8 @@
                         @endif
                     </div>
                     @if ($session->isActive())
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Active
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gcash-50 text-gcash-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gcash-500"></span> Active
                         </span>
                     @else
                         <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">Closed</span>
@@ -233,7 +233,7 @@
                 @endif
             </div>
         @empty
-            <div class="bg-surface rounded-2xl shadow-sm p-6 text-center text-gray-400">
+            <div class="bg-surface rounded-xl border border-gray-200 p-6 text-center text-gray-400">
                 <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3M3.75 6h16.5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013.75 6z"/>
                 </svg>

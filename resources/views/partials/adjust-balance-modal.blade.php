@@ -34,7 +34,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+         class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
         <div class="flex items-center justify-between mb-1">
             <h3 class="text-xl font-bold text-gray-900">Adjust a balance</h3>

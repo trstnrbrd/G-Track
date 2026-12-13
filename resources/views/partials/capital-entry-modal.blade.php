@@ -36,7 +36,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
+         class="relative bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6">
 
         <div class="flex items-center justify-between mb-1">
             <h3 class="text-xl font-bold text-gray-900" x-text="title"></h3>
@@ -122,14 +122,14 @@
                     <template x-if="source === 'gcash'">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-gray-600">GCash wallet</span>
-                            <span class="font-bold tabular-nums whitespace-nowrap" :class="signed >= 0 ? 'text-green-600' : 'text-red-600'"
+                            <span class="font-bold tabular-nums whitespace-nowrap text-gcash-700"
                                   x-text="(signed >= 0 ? '+' : '−') + peso(Math.abs(signed))"></span>
                         </div>
                     </template>
                     <template x-if="source === 'cash'">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-gray-600">Cash on hand (blue box)</span>
-                            <span class="font-bold tabular-nums whitespace-nowrap" :class="signed >= 0 ? 'text-green-600' : 'text-red-600'"
+                            <span class="font-bold tabular-nums whitespace-nowrap text-cash-700"
                                   x-text="(signed >= 0 ? '+' : '−') + peso(Math.abs(signed))"></span>
                         </div>
                     </template>
